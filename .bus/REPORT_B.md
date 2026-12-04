@@ -1,17 +1,14 @@
-# REPORT_B — Ciclo 4 (Final write-up)
+# REPORT_B — Ciclo 5 (Chiusura)
 
 ## Stato
-Completato. Creato `paper/submission_writeup.md` e `tests/test_submission_writeup.py`.
+Nessun task residuo. Tutti gli item della METAPROMPT v2 sono completati e verificati.
 
 ## Verifica
 - `pytest -q`: 126 passed, 4 skipped, exit 0.
-- File write-up presente e leggibile; sezioni chiave verificate.
-- Nessuna rete; nessuna modifica a `src/`.
+- Nessuna modifica a `src/`.
 - Nessun file temporaneo in `results/`.
 
 ## Vincoli rispettati
-- Nessuna nuova dipendenza.
-- Nessuna modifica a `src/`.
 - Nessun git push (solo commit locale).
 
 ## Note
