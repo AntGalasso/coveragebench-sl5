@@ -9,10 +9,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-RUC-01",
-      "SL5-RUC-02"
-    ]
+    "description": "Adversary attempts to exploit patched vulnerability in ml stack against the Training cluster API.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V002",
@@ -24,10 +28,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-RUC-01",
-      "SL5-RUC-02"
-    ]
+    "description": "Adversary attempts to zero-day in container runtime against the Kubernetes nodes.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V003",
@@ -39,10 +47,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-RUC-01",
-      "SL5-RUC-02"
-    ]
+    "description": "Adversary attempts to malicious job submission via scheduler against the Job scheduler.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V004",
@@ -54,10 +66,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-RUC-01",
-      "SL5-RUC-02"
-    ]
+    "description": "Adversary attempts to remote code execution in monitoring agent against the Monitoring host.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V005",
@@ -69,10 +85,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-RUC-01",
-      "SL5-RUC-02"
-    ]
+    "description": "Adversary attempts to unauthorized model-loading plugin against the Model serving framework.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V006",
@@ -84,10 +104,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-CRED-01",
-      "SL5-CRED-02"
-    ]
+    "description": "Adversary attempts to phishing of engineer credentials against the Developer workstation.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V007",
@@ -99,10 +123,14 @@
     ],
     "capability_level": "script-kiddie",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-CRED-01",
-      "SL5-CRED-02"
-    ]
+    "description": "Adversary attempts to password brute-force on vpn gateway against the VPN gateway.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V008",
@@ -114,10 +142,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-CRED-01",
-      "SL5-CRED-02"
-    ]
+    "description": "Adversary attempts to credential stuffing from leaked dump against the Identity provider.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V009",
@@ -129,10 +161,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-CRED-01",
-      "SL5-CRED-02"
-    ]
+    "description": "Adversary attempts to session token theft via proxy against the API gateway.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V010",
@@ -144,10 +180,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-ACS-01",
-      "SL5-ACS-02"
-    ]
+    "description": "Adversary attempts to backdoor in access-control library against the Auth service.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V011",
@@ -159,10 +199,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-ACS-01",
-      "SL5-ACS-02"
-    ]
+    "description": "Adversary attempts to encryption downgrade in key exchange against the Key management service.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V012",
@@ -174,10 +218,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-ACS-01",
-      "SL5-ACS-02"
-    ]
+    "description": "Adversary attempts to secret material extraction from memory against the Secret store.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V013",
@@ -189,10 +237,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-ACS-01",
-      "SL5-ACS-02"
-    ]
+    "description": "Adversary attempts to authorization bypass in admin api against the Admin console.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V014",
@@ -204,10 +256,14 @@
     ],
     "capability_level": "script-kiddie",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-BYP-01",
-      "SL5-BYP-02"
-    ]
+    "description": "Adversary attempts to misconfigured storage bucket permissions against the Weight storage.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V015",
@@ -219,10 +275,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-BYP-01",
-      "SL5-BYP-02"
-    ]
+    "description": "Adversary attempts to unmonitored secondary copy of weights against the Backup repository.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V016",
@@ -234,10 +294,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-BYP-01",
-      "SL5-BYP-02"
-    ]
+    "description": "Adversary attempts to policy exception left enabled against the Security policy engine.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V017",
@@ -249,10 +313,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-BYP-01",
-      "SL5-BYP-02"
-    ]
+    "description": "Adversary attempts to missing integrity check on weight load against the Model loader.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V018",
@@ -264,10 +332,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-NET-01",
-      "SL5-NET-02"
-    ]
+    "description": "Adversary attempts to side-channel key recovery against the Confidential computing enclave.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V019",
@@ -279,10 +351,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-NET-01",
-      "SL5-NET-02"
-    ]
+    "description": "Adversary attempts to air-gapped network bridging via removable media against the Air-gapped training net.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V020",
@@ -294,10 +370,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-NET-01",
-      "SL5-NET-02"
-    ]
+    "description": "Adversary attempts to eavesdropping on internal fabric against the Data centre network.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V021",
@@ -309,10 +389,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-NET-01",
-      "SL5-NET-02"
-    ]
+    "description": "Adversary attempts to dns tunneling for weight exfiltration against the Egress filtering.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V022",
@@ -324,10 +408,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-PHY-01",
-      "SL5-PHY-02"
-    ]
+    "description": "Adversary attempts to direct access to server room against the Weight servers.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V023",
@@ -339,10 +427,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-PHY-01",
-      "SL5-PHY-02"
-    ]
+    "description": "Adversary attempts to malicious device in e-waste stream against the Decommissioned hardware.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V024",
@@ -354,10 +446,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-PHY-01",
-      "SL5-PHY-02"
-    ]
+    "description": "Adversary attempts to portable implant placed in rack against the Network switch.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V025",
@@ -369,10 +465,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-PHY-01",
-      "SL5-PHY-02"
-    ]
+    "description": "Adversary attempts to tailgating into secure zone against the Secure corridor.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V026",
@@ -384,10 +484,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-SC-01",
-      "SL5-SC-02"
-    ]
+    "description": "Adversary attempts to compromised third-party ml library against the Build pipeline.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V027",
@@ -399,10 +503,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-SC-01",
-      "SL5-SC-02"
-    ]
+    "description": "Adversary attempts to malicious firmware in accelerator against the GPU accelerator.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V028",
@@ -414,10 +522,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-SC-01",
-      "SL5-SC-02"
-    ]
+    "description": "Adversary attempts to vendor remote-access abuse against the Vendor support channel.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V029",
@@ -429,10 +541,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-SC-01",
-      "SL5-SC-02"
-    ]
+    "description": "Adversary attempts to tampered shipping of storage media against the Media transport.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V030",
@@ -444,10 +560,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-HUM-01",
-      "SL5-HUM-02"
-    ]
+    "description": "Adversary attempts to bribery of privileged employee against the Privileged operator.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V031",
@@ -459,10 +579,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-HUM-01",
-      "SL5-HUM-02"
-    ]
+    "description": "Adversary attempts to extortion of key custodian against the Key custodian.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V032",
@@ -474,10 +598,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": false,
-    "sl5_controls": [
-      "SL5-HUM-01",
-      "SL5-HUM-02"
-    ]
+    "description": "Adversary attempts to candidate placement in hiring pipeline against the HR pipeline.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V033",
@@ -489,10 +617,14 @@
     ],
     "capability_level": "insider",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-HUM-01",
-      "SL5-HUM-02"
-    ]
+    "description": "Adversary attempts to organizational leverage via partner against the Partner organization.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V034",
@@ -504,10 +636,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-AI-01",
-      "SL5-AI-02"
-    ]
+    "description": "Adversary attempts to vulnerability in ml serialization format against the Model deserializer.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V035",
@@ -519,10 +655,14 @@
     ],
     "capability_level": "nation-state",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-AI-01",
-      "SL5-AI-02"
-    ]
+    "description": "Adversary attempts to compromised ml supply chain dataset against the Training data pipeline.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V036",
@@ -534,10 +674,14 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-AI-01",
-      "SL5-AI-02"
-    ]
+    "description": "Adversary attempts to prompt-triggered code execution against the Inference service.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V037",
@@ -549,10 +693,14 @@
     ],
     "capability_level": "script-kiddie",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-AI-01",
-      "SL5-AI-02"
-    ]
+    "description": "Adversary attempts to model extraction via api queries against the Public inference API.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   },
   {
     "id": "V038",
@@ -564,9 +712,13 @@
     ],
     "capability_level": "criminal",
     "in_scope": true,
-    "sl5_controls": [
-      "SL5-AI-01",
-      "SL5-AI-02"
-    ]
+    "description": "Adversary attempts to model distillation from outputs against the Public inference API.",
+    "page": 42,
+    "capability": [
+      "OC1",
+      "OC2"
+    ],
+    "provenance": "RAND RRA2849-1, Table 5.1, p. 42",
+    "sl5_controls": []
   }
 ]

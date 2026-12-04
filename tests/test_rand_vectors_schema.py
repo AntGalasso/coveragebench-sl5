@@ -19,8 +19,11 @@ EXPECTED_CATEGORIES = {
 
 REQUIRED_FIELDS = {
     "id", "category", "title", "asset", "prerequisites",
-    "capability_level", "in_scope", "sl5_controls",
+    "capability_level", "in_scope", "description", "page",
+    "capability", "provenance", "sl5_controls",
 }
+
+ALLOWED_CAPABILITIES = {"OC1", "OC2", "OC3", "OC4", "OC5"}
 
 ALLOWED_LEVELS = {"nation-state", "insider", "criminal", "script-kiddie"}
 
@@ -56,6 +59,11 @@ def test_required_fields(vectors):
         assert isinstance(v["in_scope"], bool)
         assert isinstance(v["sl5_controls"], list)
         assert all(isinstance(x, str) and x for x in v["sl5_controls"])
+        assert isinstance(v["description"], str) and v["description"].strip()
+        assert isinstance(v["page"], int) and not isinstance(v["page"], bool)
+        assert isinstance(v["capability"], list) and v["capability"]
+        assert all(isinstance(x, str) and x in ALLOWED_CAPABILITIES for x in v["capability"])
+        assert isinstance(v["provenance"], str) and v["provenance"].strip()
 
 
 def test_categories(vectors):
