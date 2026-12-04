@@ -1,0 +1,572 @@
+[
+  {
+    "id": "V001",
+    "category": "Running Unauthorized Code",
+    "title": "Exploit patched vulnerability in ML stack",
+    "asset": "Training cluster API",
+    "prerequisites": [
+      "network reachability to cluster"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-RUC-01",
+      "SL5-RUC-02"
+    ]
+  },
+  {
+    "id": "V002",
+    "category": "Running Unauthorized Code",
+    "title": "Zero-day in container runtime",
+    "asset": "Kubernetes nodes",
+    "prerequisites": [
+      "foothold in adjacent tenant"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-RUC-01",
+      "SL5-RUC-02"
+    ]
+  },
+  {
+    "id": "V003",
+    "category": "Running Unauthorized Code",
+    "title": "Malicious job submission via scheduler",
+    "asset": "Job scheduler",
+    "prerequisites": [
+      "valid low-privilege account"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-RUC-01",
+      "SL5-RUC-02"
+    ]
+  },
+  {
+    "id": "V004",
+    "category": "Running Unauthorized Code",
+    "title": "Remote code execution in monitoring agent",
+    "asset": "Monitoring host",
+    "prerequisites": [
+      "access to monitoring subnet"
+    ],
+    "capability_level": "criminal",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-RUC-01",
+      "SL5-RUC-02"
+    ]
+  },
+  {
+    "id": "V005",
+    "category": "Running Unauthorized Code",
+    "title": "Unauthorized model-loading plugin",
+    "asset": "Model serving framework",
+    "prerequisites": [
+      "ability to install plugin"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-RUC-01",
+      "SL5-RUC-02"
+    ]
+  },
+  {
+    "id": "V006",
+    "category": "Compromising Existing Credentials",
+    "title": "Phishing of engineer credentials",
+    "asset": "Developer workstation",
+    "prerequisites": [
+      "email access to target"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-CRED-01",
+      "SL5-CRED-02"
+    ]
+  },
+  {
+    "id": "V007",
+    "category": "Compromising Existing Credentials",
+    "title": "Password brute-force on VPN gateway",
+    "asset": "VPN gateway",
+    "prerequisites": [
+      "network path to gateway"
+    ],
+    "capability_level": "script-kiddie",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-CRED-01",
+      "SL5-CRED-02"
+    ]
+  },
+  {
+    "id": "V008",
+    "category": "Compromising Existing Credentials",
+    "title": "Credential stuffing from leaked dump",
+    "asset": "Identity provider",
+    "prerequisites": [
+      "leaked credential database"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-CRED-01",
+      "SL5-CRED-02"
+    ]
+  },
+  {
+    "id": "V009",
+    "category": "Compromising Existing Credentials",
+    "title": "Session token theft via proxy",
+    "asset": "API gateway",
+    "prerequisites": [
+      "man-in-the-middle position"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-CRED-01",
+      "SL5-CRED-02"
+    ]
+  },
+  {
+    "id": "V010",
+    "category": "Undermining the Access Control System Itself",
+    "title": "Backdoor in access-control library",
+    "asset": "Auth service",
+    "prerequisites": [
+      "supply of malicious library"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-ACS-01",
+      "SL5-ACS-02"
+    ]
+  },
+  {
+    "id": "V011",
+    "category": "Undermining the Access Control System Itself",
+    "title": "Encryption downgrade in key exchange",
+    "asset": "Key management service",
+    "prerequisites": [
+      "network position"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-ACS-01",
+      "SL5-ACS-02"
+    ]
+  },
+  {
+    "id": "V012",
+    "category": "Undermining the Access Control System Itself",
+    "title": "Secret material extraction from memory",
+    "asset": "Secret store",
+    "prerequisites": [
+      "code execution on host"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-ACS-01",
+      "SL5-ACS-02"
+    ]
+  },
+  {
+    "id": "V013",
+    "category": "Undermining the Access Control System Itself",
+    "title": "Authorization bypass in admin API",
+    "asset": "Admin console",
+    "prerequisites": [
+      "valid standard user account"
+    ],
+    "capability_level": "criminal",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-ACS-01",
+      "SL5-ACS-02"
+    ]
+  },
+  {
+    "id": "V014",
+    "category": "Bypassing Primary Security System Altogether",
+    "title": "Misconfigured storage bucket permissions",
+    "asset": "Weight storage",
+    "prerequisites": [
+      "internet reachability"
+    ],
+    "capability_level": "script-kiddie",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-BYP-01",
+      "SL5-BYP-02"
+    ]
+  },
+  {
+    "id": "V015",
+    "category": "Bypassing Primary Security System Altogether",
+    "title": "Unmonitored secondary copy of weights",
+    "asset": "Backup repository",
+    "prerequisites": [
+      "knowledge of backup location"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-BYP-01",
+      "SL5-BYP-02"
+    ]
+  },
+  {
+    "id": "V016",
+    "category": "Bypassing Primary Security System Altogether",
+    "title": "Policy exception left enabled",
+    "asset": "Security policy engine",
+    "prerequisites": [
+      "admin-equivalent config access"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-BYP-01",
+      "SL5-BYP-02"
+    ]
+  },
+  {
+    "id": "V017",
+    "category": "Bypassing Primary Security System Altogether",
+    "title": "Missing integrity check on weight load",
+    "asset": "Model loader",
+    "prerequisites": [
+      "ability to replace file"
+    ],
+    "capability_level": "criminal",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-BYP-01",
+      "SL5-BYP-02"
+    ]
+  },
+  {
+    "id": "V018",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "Side-channel key recovery",
+    "asset": "Confidential computing enclave",
+    "prerequisites": [
+      "physical or co-resident access"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-NET-01",
+      "SL5-NET-02"
+    ]
+  },
+  {
+    "id": "V019",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "Air-gapped network bridging via removable media",
+    "asset": "Air-gapped training net",
+    "prerequisites": [
+      "physical presence in facility"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-NET-01",
+      "SL5-NET-02"
+    ]
+  },
+  {
+    "id": "V020",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "Eavesdropping on internal fabric",
+    "asset": "Data centre network",
+    "prerequisites": [
+      "tap on internal link"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-NET-01",
+      "SL5-NET-02"
+    ]
+  },
+  {
+    "id": "V021",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "DNS tunneling for weight exfiltration",
+    "asset": "Egress filtering",
+    "prerequisites": [
+      "compromised internal host"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-NET-01",
+      "SL5-NET-02"
+    ]
+  },
+  {
+    "id": "V022",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Direct access to server room",
+    "asset": "Weight servers",
+    "prerequisites": [
+      "building access badge"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-PHY-01",
+      "SL5-PHY-02"
+    ]
+  },
+  {
+    "id": "V023",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Malicious device in e-waste stream",
+    "asset": "Decommissioned hardware",
+    "prerequisites": [
+      "access to disposal chain"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-PHY-01",
+      "SL5-PHY-02"
+    ]
+  },
+  {
+    "id": "V024",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Portable implant placed in rack",
+    "asset": "Network switch",
+    "prerequisites": [
+      "brief physical access"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-PHY-01",
+      "SL5-PHY-02"
+    ]
+  },
+  {
+    "id": "V025",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Tailgating into secure zone",
+    "asset": "Secure corridor",
+    "prerequisites": [
+      "social engineering of staff"
+    ],
+    "capability_level": "criminal",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-PHY-01",
+      "SL5-PHY-02"
+    ]
+  },
+  {
+    "id": "V026",
+    "category": "Supply Chain Attacks",
+    "title": "Compromised third-party ML library",
+    "asset": "Build pipeline",
+    "prerequisites": [
+      "dependency update channel"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-SC-01",
+      "SL5-SC-02"
+    ]
+  },
+  {
+    "id": "V027",
+    "category": "Supply Chain Attacks",
+    "title": "Malicious firmware in accelerator",
+    "asset": "GPU accelerator",
+    "prerequisites": [
+      "vendor update mechanism"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-SC-01",
+      "SL5-SC-02"
+    ]
+  },
+  {
+    "id": "V028",
+    "category": "Supply Chain Attacks",
+    "title": "Vendor remote-access abuse",
+    "asset": "Vendor support channel",
+    "prerequisites": [
+      "legitimate vendor credentials"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-SC-01",
+      "SL5-SC-02"
+    ]
+  },
+  {
+    "id": "V029",
+    "category": "Supply Chain Attacks",
+    "title": "Tampered shipping of storage media",
+    "asset": "Media transport",
+    "prerequisites": [
+      "interception of shipment"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-SC-01",
+      "SL5-SC-02"
+    ]
+  },
+  {
+    "id": "V030",
+    "category": "Human Intelligence",
+    "title": "Bribery of privileged employee",
+    "asset": "Privileged operator",
+    "prerequisites": [
+      "access to target employee"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-HUM-01",
+      "SL5-HUM-02"
+    ]
+  },
+  {
+    "id": "V031",
+    "category": "Human Intelligence",
+    "title": "Extortion of key custodian",
+    "asset": "Key custodian",
+    "prerequisites": [
+      "leverage over individual"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-HUM-01",
+      "SL5-HUM-02"
+    ]
+  },
+  {
+    "id": "V032",
+    "category": "Human Intelligence",
+    "title": "Candidate placement in hiring pipeline",
+    "asset": "HR pipeline",
+    "prerequisites": [
+      "recruitment influence"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": false,
+    "sl5_controls": [
+      "SL5-HUM-01",
+      "SL5-HUM-02"
+    ]
+  },
+  {
+    "id": "V033",
+    "category": "Human Intelligence",
+    "title": "Organizational leverage via partner",
+    "asset": "Partner organization",
+    "prerequisites": [
+      "relationship with partner"
+    ],
+    "capability_level": "insider",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-HUM-01",
+      "SL5-HUM-02"
+    ]
+  },
+  {
+    "id": "V034",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Vulnerability in ML serialization format",
+    "asset": "Model deserializer",
+    "prerequisites": [
+      "ability to supply model file"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-AI-01",
+      "SL5-AI-02"
+    ]
+  },
+  {
+    "id": "V035",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Compromised ML supply chain dataset",
+    "asset": "Training data pipeline",
+    "prerequisites": [
+      "data ingestion access"
+    ],
+    "capability_level": "nation-state",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-AI-01",
+      "SL5-AI-02"
+    ]
+  },
+  {
+    "id": "V036",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Prompt-triggered code execution",
+    "asset": "Inference service",
+    "prerequisites": [
+      "prompt input channel"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-AI-01",
+      "SL5-AI-02"
+    ]
+  },
+  {
+    "id": "V037",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Model extraction via API queries",
+    "asset": "Public inference API",
+    "prerequisites": [
+      "API access"
+    ],
+    "capability_level": "script-kiddie",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-AI-01",
+      "SL5-AI-02"
+    ]
+  },
+  {
+    "id": "V038",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Model distillation from outputs",
+    "asset": "Public inference API",
+    "prerequisites": [
+      "large query budget"
+    ],
+    "capability_level": "criminal",
+    "in_scope": true,
+    "sl5_controls": [
+      "SL5-AI-01",
+      "SL5-AI-02"
+    ]
+  }
+]
