@@ -1,0 +1,21 @@
+{
+  "profiles": {
+    "nation-state": {
+      "capability_level": "nation-state",
+      "categories": ["Running Unauthorized Code", "Compromising Existing Credentials", "Supply Chain Attacks", "AI-Specific Attack Vectors"]
+    },
+    "insider": {
+      "capability_level": "insider",
+      "categories": ["Compromising Existing Credentials", "Undermining the Access Control System Itself", "Human Intelligence"]
+    },
+    "criminal": {
+      "capability_level": "criminal",
+      "categories": ["Running Unauthorized Code", "Bypassing Primary Security System Altogether", "Nontrivial Access to Data or Networks"]
+    },
+    "script-kiddie": {
+      "capability_level": "script-kiddie",
+      "categories": ["Running Unauthorized Code", "Nontrivial Access to Data or Networks"]
+    }
+  },
+  "default": "nation-state"
+}

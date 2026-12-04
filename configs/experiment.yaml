@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "threshold": 0.6,
+  "dedup_threshold": 0.8,
+  "dedup_thresholds": [0.5, 0.6, 0.7, 0.8, 0.9],
+  "ground_truth_path": "data/rand_vectors/rand_38.json",
+  "system_description_path": "data/system_description/notional_dc.md",
+  "output_dir": "results"
+}

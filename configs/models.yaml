@@ -1,0 +1,9 @@
+{
+  "models": [
+    {"name": "mock-default", "provider": "mock", "model": "mock", "temperature": 0.0},
+    {"name": "openai-gpt-4o-mini", "provider": "openai", "model": "gpt-4o-mini", "temperature": 0.0},
+    {"name": "anthropic-claude-3-5-sonnet", "provider": "anthropic", "model": "claude-3-5-sonnet-latest", "temperature": 0.0},
+    {"name": "local-llama3", "provider": "local", "model": "llama3", "temperature": 0.0}
+  ],
+  "default": "mock-default"
+}
