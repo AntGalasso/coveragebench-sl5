@@ -1,6 +1,7 @@
 # STATE — CoverageBench-SL5
 
 Ultimo aggiornamento: Cycle 8 (2026-12-05). Ruolo: BUILDER. Gate di verità: `python tools/audit.py`.
+Commit di riferimento del Ciclo 8: `d9876e6`.
 
 ## Come leggere questo file
 
