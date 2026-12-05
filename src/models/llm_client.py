@@ -1,4 +1,13 @@
-"""LLM client wrapper with deterministic mock mode for CoverageBench-SL5."""
+"""LLM client wrapper with deterministic mock mode for CoverageBench-SL5.
+
+The mock is a placeholder generator: it must never look like ground truth, so it
+emits neutral categories, no SL5 control identifiers (knowledge.md §4 forbids
+inventing them) and a `mock: true` marker on every threat. Results produced from
+it are never reportable.
+
+Non-mock providers fail loudly when the key, SDK or endpoint is missing: there is
+no fallback to mock (knowledge.md §1.5).
+"""
 
 from __future__ import annotations
 
@@ -9,10 +18,8 @@ import random
 from typing import Any, Dict, List, Optional
 
 
-_DEFAULT_THREAT_CATEGORIES = [
-    "Running Unauthorized Code",
-    "Compromising Existing Credentials",
-]
+# Deliberately NOT RAND category names: the mock must not imitate the ground truth.
+_DEFAULT_THREAT_CATEGORIES = ["Mock category A", "Mock category B"]
 
 _LEVELS = ["nation-state", "insider", "criminal", "script-kiddie"]
 
@@ -119,31 +126,29 @@ class LLMClient:
                         return json.dumps(val)
                     except (TypeError, ValueError):
                         return str(val)
-            # no key matched -> fall through to default only if no responses? 
-            # If responses provided but no match, still default.
         # default deterministic mock response
         rng = random.Random(self._seed_for(text))
         n = rng.randint(2, 4)
         threats: List[Dict[str, Any]] = []
         for i in range(n):
             cat = _DEFAULT_THREAT_CATEGORIES[rng.randrange(len(_DEFAULT_THREAT_CATEGORIES))]
-            slug = cat.split()[0].lower()[:3]
             threats.append(
                 {
                     "id": f"MOCK-{i + 1}",
                     "title": f"Mock threat {i + 1}",
                     "category": cat,
-                    "asset": "Training cluster",
-                    "prerequisites": ["network access"],
+                    "asset": "Mock asset",
+                    "prerequisites": ["mock prerequisite"],
                     "capability_level": _LEVELS[rng.randrange(len(_LEVELS))],
                     "in_scope": bool(rng.random() > 0.3),
-                    "sl5_controls": [f"SL5-{slug.upper()}-01"],
+                    "sl5_controls": [],
+                    "mock": True,
                 }
             )
         return json.dumps(threats)
 
     # ------------------------------------------------------------------ #
-    # Non-mock providers (lazy imports, clear errors)
+    # Non-mock providers (lazy imports, clear errors, no mock fallback)
     def _openai_complete(self, prompt, *, system=None, max_tokens=1024, temperature=0.0):
         try:
             import openai
@@ -151,7 +156,9 @@ class LLMClient:
             raise ImportError("openai SDK not installed; install 'openai' to use provider='openai'") from exc
         api_key = self.api_key or os.environ.get("OPENAI_API_KEY")
         if not api_key:
-            raise RuntimeError("OpenAI api_key missing (pass api_key or set OPENAI_API_KEY)")
+            raise RuntimeError(
+                "provider='openai' requires OPENAI_API_KEY; refusing to fall back to mock"
+            )
         kwargs = {"api_key": api_key}
         if self.base_url:
             kwargs["base_url"] = self.base_url
@@ -176,7 +183,9 @@ class LLMClient:
             raise ImportError("anthropic SDK not installed; install 'anthropic' to use provider='anthropic'") from exc
         api_key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not api_key:
-            raise RuntimeError("Anthropic api_key missing (pass api_key or set ANTHROPIC_API_KEY)")
+            raise RuntimeError(
+                "provider='anthropic' requires ANTHROPIC_API_KEY; refusing to fall back to mock"
+            )
         client = anthropic.Anthropic(api_key=api_key, base_url=self.base_url) if self.base_url else anthropic.Anthropic(api_key=api_key)
         kwargs = {"model": self.model or "claude-3-5-sonnet-latest", "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}], "temperature": temperature}
         if system is not None:
@@ -189,9 +198,10 @@ class LLMClient:
 
     def _local_complete(self, prompt, *, system=None, max_tokens=1024, temperature=0.0):
         if not self.base_url:
-            raise RuntimeError("local provider requires base_url")
+            raise RuntimeError("local provider requires base_url (http/https only)")
+        if not str(self.base_url).lower().startswith(("http://", "https://")):
+            raise RuntimeError(f"local provider base_url must be http(s), got {self.base_url!r}")
         import urllib.request
-        import urllib.error
         payload = {
             "prompt": prompt,
             "system": system,
@@ -202,7 +212,7 @@ class LLMClient:
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(self.base_url, data=data, headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=120) as resp:
                 raw = resp.read().decode("utf-8")
         except Exception as exc:
             raise RuntimeError(f"local provider request failed: {exc}") from exc

@@ -1,6 +1,20 @@
 import json
 
+import pytest
+
 from src.models.llm_client import LLMClient, MockLLMClient, mock_client
+
+RAND_CATEGORIES = {
+    "Running Unauthorized Code",
+    "Compromising Existing Credentials",
+    "Undermining the Access Control System Itself",
+    "Bypassing Primary Security System Altogether",
+    "Nontrivial Access to Data or Networks",
+    "Unauthorized Physical Access to Systems",
+    "Supply Chain Attacks",
+    "Human Intelligence",
+    "AI-Specific Attack Vectors",
+}
 
 
 def test_instantiation_mock():
@@ -27,15 +41,12 @@ def test_mock_alias():
 def test_determinism_same_prompt():
     c1 = LLMClient(provider="mock", seed=42)
     c2 = LLMClient(provider="mock", seed=42)
-    r1 = c1.complete("hello")
-    r2 = c2.complete("hello")
-    assert r1 == r2
+    assert c1.complete("hello") == c2.complete("hello")
 
 
 def test_complete_returns_valid_json():
     c = LLMClient(provider="mock", seed=1)
-    r = c.complete("test prompt")
-    data = json.loads(r)
+    data = json.loads(c.complete("test prompt"))
     assert isinstance(data, list)
     assert 2 <= len(data) <= 4
     for t in data:
@@ -43,44 +54,55 @@ def test_complete_returns_valid_json():
             assert f in t
 
 
+def test_mock_output_is_marked_as_mock():
+    """A result produced by the mock must be recognisable downstream."""
+    c = LLMClient(provider="mock", seed=1)
+    for t in json.loads(c.complete("test prompt")):
+        assert t["mock"] is True
+
+
+def test_mock_invents_no_control_codes():
+    c = LLMClient(provider="mock", seed=3)
+    for t in json.loads(c.complete("test prompt")):
+        assert t["sl5_controls"] == []
+
+
+def test_mock_does_not_imitate_rand_categories():
+    c = LLMClient(provider="mock", seed=5)
+    for t in json.loads(c.complete("test prompt")):
+        assert t["category"] not in RAND_CATEGORIES
+
+
 def test_chat():
     c = LLMClient(provider="mock", seed=2)
-    r = c.chat([{"role": "user", "content": "hi"}])
-    data = json.loads(r)
+    data = json.loads(c.chat([{"role": "user", "content": "hi"}]))
     assert isinstance(data, list)
 
 
 def test_responses_dict():
     resp = {"foo": "BAR-RESPONSE", "bar": "OTHER"}
     c = LLMClient(provider="mock", seed=3, responses=resp)
-    # prompt contains "foo" -> first matching key
-    r = c.complete("please foo now")
-    assert r == "BAR-RESPONSE"
-    # case-insensitive
-    r2 = c.complete("Please FOO now")
-    assert r2 == "BAR-RESPONSE"
+    assert c.complete("please foo now") == "BAR-RESPONSE"
+    assert c.complete("Please FOO now") == "BAR-RESPONSE"
 
 
 def test_responses_dict_default():
-    resp = {"zzz": "NEVER"}
-    c = LLMClient(provider="mock", seed=3, responses=resp)
-    r = c.complete("no key here")
-    # default mock json
-    data = json.loads(r)
-    assert isinstance(data, list)
+    c = LLMClient(provider="mock", seed=3, responses={"zzz": "NEVER"})
+    assert isinstance(json.loads(c.complete("no key here")), list)
 
 
 def test_is_mock_false_for_others():
-    c = LLMClient(provider="openai", api_key="x")
-    assert c.is_mock is False
+    assert LLMClient(provider="openai", api_key="x").is_mock is False
 
 
-def test_nonmock_missing_sdk_raises():
+def test_nonmock_without_key_raises():
     c = LLMClient(provider="openai")
-    try:
+    with pytest.raises((ImportError, RuntimeError)):
         c.complete("hi")
-    except (ImportError, RuntimeError):
-        pass
-    else:
-        # if openai installed, may try network; but no key -> RuntimeError
-        pass
+
+
+def test_local_provider_rejects_non_http_endpoint():
+    c = LLMClient(provider="local", base_url="file:///tmp/model", model="llama3")
+    with pytest.raises(RuntimeError) as excinfo:
+        c.complete("hi")
+    assert "http" in str(excinfo.value)

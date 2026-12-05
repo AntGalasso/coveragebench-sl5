@@ -1,4 +1,10 @@
-"""Threat verification helpers for CoverageBench-SL5."""
+"""Threat verification helpers for CoverageBench-SL5.
+
+This is NOT a validity judge (knowledge.md §5.3). It checks prerequisites and
+internal consistency only. It no longer requires `sl5_controls`: real SL5
+control identifiers are not in this repository, so demanding one forced the
+pipeline to invent codes.
+"""
 
 from __future__ import annotations
 
@@ -15,34 +21,37 @@ def _get(threat: Any, field: str) -> Any:
 
 def verify_threat(threat: Any) -> dict:
     errors: List[str] = []
-    # required fields present and non-empty
+
+    # Required descriptive fields present and non-empty.
     for field in ("id", "title", "category", "asset"):
         val = _get(threat, field)
         if val is None:
             errors.append(f"missing required field: {field}")
-        else:
-            s = val if not isinstance(val, str) else val.strip()
-            if isinstance(val, str):
-                if val.strip() == "":
-                    errors.append(f"empty value for field: {field}")
-            else:
-                if str(val).strip() == "":
-                    errors.append(f"empty value for field: {field}")
+        elif str(val).strip() == "":
+            errors.append(f"empty value for field: {field}")
 
-    # in_scope must be bool
+    # in_scope must be a bool.
     in_scope = _get(threat, "in_scope")
     if not isinstance(in_scope, bool):
         errors.append("in_scope must be a bool")
 
-    # sl5_controls non-empty list
+    # Prerequisites must be an explicit, non-empty list (a threat with no
+    # prerequisite is not an attack path; it is a slogan).
+    prereq = _get(threat, "prerequisites")
+    if not isinstance(prereq, list):
+        errors.append("prerequisites must be a list")
+    elif len(prereq) == 0:
+        errors.append("prerequisites must be a non-empty list")
+    elif any(not (isinstance(p, str) and p.strip()) for p in prereq):
+        errors.append("prerequisites contains an empty value")
+
+    # Control identifiers are optional; if present they must be sane strings.
     controls = _get(threat, "sl5_controls")
-    if not isinstance(controls, list) or len(controls) == 0:
-        errors.append("sl5_controls must be a non-empty list")
-    else:
-        for c in controls:
-            if not (isinstance(c, str) and c.strip()):
-                errors.append("sl5_controls contains empty value")
-                break
+    if controls is not None:
+        if not isinstance(controls, list):
+            errors.append("sl5_controls must be a list when present")
+        elif any(not (isinstance(c, str) and c.strip()) for c in controls):
+            errors.append("sl5_controls contains an empty value")
 
     return {"valid": len(errors) == 0, "errors": errors}
 
@@ -81,7 +90,7 @@ class ThreatVerifier:
         ground_truth: Any,
         threshold: float = 0.6,
     ) -> dict:
-        preds = list(threats) if not isinstance(threats, (list, tuple, str, bytes)) else list(threats) if isinstance(threats, (list, tuple)) else [threats]
+        preds = list(threats) if isinstance(threats, (list, tuple)) else [threats]
         truth = list(ground_truth) if isinstance(ground_truth, (list, tuple)) else [ground_truth]
         res = match_predictions(preds, truth, threshold=threshold)
         matched = len(res.get("matches", []))

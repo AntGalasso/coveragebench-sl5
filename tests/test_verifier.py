@@ -1,9 +1,18 @@
+"""The verifier checks prerequisites and internal consistency — never validity (§5.3)."""
+
 from src.models.verifier import verify_threat, verify_threats, ThreatVerifier
-from src.evaluation.matching import match_predictions
 
 
 def _valid_threat():
-    return {"id": "V1", "title": "t", "category": "C", "asset": "a", "in_scope": True, "sl5_controls": ["X"]}
+    return {
+        "id": "V1",
+        "title": "t",
+        "category": "C",
+        "asset": "a",
+        "prerequisites": ["network access"],
+        "in_scope": True,
+        "sl5_controls": [],
+    }
 
 
 def test_verify_threat_valid():
@@ -34,16 +43,40 @@ def test_verify_threat_in_scope_not_bool():
     assert r["valid"] is False
 
 
-def test_verify_threat_controls_empty():
+def test_missing_controls_is_not_an_error():
+    """Real SL5 control identifiers are not in this repo; requiring one forced invention."""
     t = _valid_threat()
     t["sl5_controls"] = []
+    assert verify_threat(t)["valid"] is True
+    t2 = _valid_threat()
+    del t2["sl5_controls"]
+    assert verify_threat(t2)["valid"] is True
+
+
+def test_empty_controls_entries_are_an_error():
+    t = _valid_threat()
+    t["sl5_controls"] = ["  "]
     r = verify_threat(t)
     assert r["valid"] is False
 
 
+def test_missing_prerequisites_is_an_error():
+    t = _valid_threat()
+    t["prerequisites"] = []
+    r = verify_threat(t)
+    assert r["valid"] is False
+    assert any("prerequisites" in e for e in r["errors"])
+
+    t2 = _valid_threat()
+    del t2["prerequisites"]
+    assert verify_threat(t2)["valid"] is False
+
+
 def test_verify_threats():
-    ts = [_valid_threat(), {"id": "V2", "title": "", "category": "C", "asset": "a", "in_scope": True, "sl5_controls": ["X"]}]
-    res = verify_threats(ts)
+    bad = _valid_threat()
+    bad["title"] = ""
+    bad["id"] = "V2"
+    res = verify_threats([_valid_threat(), bad])
     assert len(res["valid"]) == 1
     assert len(res["invalid"]) == 1
     assert "V2" in res["errors"]

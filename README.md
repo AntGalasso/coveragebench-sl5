@@ -1,54 +1,78 @@
 # CoverageBench-SL5
 
-CoverageBench-SL5 is a reproducible benchmark for measuring LLM threat-model coverage against 38 RAND attack vectors on a notional frontier-AI data centre.
+A reproducible benchmark for measuring LLM threat-model coverage against 38 RAND attack
+vectors ("Securing AI Model Weights", RRA2849-1) on a **notional** frontier-AI data centre,
+against a nation-state attacker.
 
-## Prerequisites
+## Current state (read this first)
 
-- Python >= 3.10
-- numpy >= 1.24
-- pytest >= 7.0
-- matplotlib >= 3.7 (optional, for plots)
+- **The ground truth is not verified.** `data/rand_vectors/rand_38.json` is an
+  explicitly-labelled hypothesis set: `verified: false`, with `page`, `source_quote`,
+  `description` and `capability` all `null`. See `data/rand_vectors/PROVENANCE.md`.
+  It is **not** RAND ground truth and no metric computed on it may be reported.
+- Real ground truth needs the human to supply `data/source/rand_table5_1.txt`
+  (knowledge.md, H1). Task `T0-GT` is blocked until then.
+- **No paid run has been executed.** There are no experimental numbers in this repository.
+  Nothing in `paper/` is a measured result.
+- The matching layer (`src/evaluation/matching.py`) still uses id/Jaccard matching, which
+  knowledge.md §5.1 forbids. It is declared as an open violation in `docs/STATE.md` (`T0-M`).
 
-Install dependencies:
+## The gate
+
+`tools/audit.py` is the truth gate — not `pytest`.
 
 ```bash
-pip install -r requirements.txt
-```
-
-## Usage
-
-Run tests:
-
-```bash
+python tools/audit.py          # exit 0 = no hard violation
 pytest -q
 ```
 
-Run individual experiments (mock, deterministic, no network):
+It fails on: fabricated provenance (a non-null `page`/`source_quote` on an unverified
+vector, a description generated from a template, a value repeated on every record),
+invented SL5 control codes, a live run that silently falls back to mock, credentials in
+files, results that do not carry `provider`/`model`/`mock`, ground truth leaking into the
+generator/critic, and tasks marked `DONE` in `docs/STATE.md` whose evidence does not exist.
+Checks tied to a task that is still `OPEN`/`BLOCKED` are printed on every run as
+`OPEN VIOLATION (declared, task X)` and become fatal the moment the task is marked `DONE`.
+
+## Setup
 
 ```bash
-python experiments/run_baseline.py --mock --no-plots
-python experiments/run_pipeline.py --mock --no-plots
-python experiments/run_ablation.py --mock --no-plots
+pip install -r requirements.txt   # pytest, numpy, matplotlib
 ```
 
-Run all experiments:
+Python >= 3.10.
+
+## Commands
 
 ```bash
+python tools/audit.py                                   # truth gate
+pytest -q                                               # test suite
+python experiments/run_pipeline.py --mock --no-plots     # deterministic mock run
 python experiments/run_all.py --mock --no-plots
+python tools/defabricate_rand38.py --check               # provenance migration is idempotent
 ```
 
-## Expected outputs
+A run with `--provider openai|anthropic` and no key in the environment **fails**
+(`MissingCredentialError`); it never downgrades to mock. Only an explicit `--mock` produces
+mock output, and mock threats carry `mock: true`.
 
-Results are written to `results/` (or the directory given by `--output-dir`):
+## Layout
 
-- `baseline_results.json`, `baseline_summary.csv`
-- `pipeline_results.json`, `pipeline_summary.csv`
-- `ablation_results.json`, `ablation_summary.csv`
-- `coverage_curve.png`, `category_recall.png`, `precision_recall.png`
-- `run_all_summary.json` (when using `run_all.py`)
+```
+knowledge.md              permanent project context (metaprompt v5)
+docs/STATE.md             task board parsed by the gate
+tools/audit.py            truth gate
+data/rand_vectors/        vector schema (currently unverified hypotheses)
+data/system_description/  notional system description
+src/core/                 threat graph, attack tree, dedup
+src/models/               llm client, generator, critic, verifier, control mapper
+src/evaluation/           matching, metrics, statistics
+experiments/              runners
+scripts/                  paper artifact generation
+```
 
-Each runner also creates `baseline/`, `pipeline/`, `ablation/` subdirectories when invoked through `run_all.py`.
+## Infohazard
 
-## Infohazard note
-
-All system descriptions are notional. Only local commits are used; no remote push is performed. Experiments default to a deterministic mock provider and require no network access.
+Everything here is notional: no operational detail about real facilities, no targeting
+information. Results containing generated attack paths stay local until the sprint review.
+Commits are local only; nothing is pushed from this repository.

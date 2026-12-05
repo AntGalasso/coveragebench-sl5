@@ -1,4 +1,9 @@
-"""Live experiment runner for CoverageBench-SL5 (mock fallback when no keys)."""
+"""Live experiment runner for CoverageBench-SL5.
+
+A live run without credentials FAILS. There is no silent fallback to the mock
+provider (knowledge.md §1.5): a run labelled "live" must never quietly produce
+placeholder results.
+"""
 
 from __future__ import annotations
 
@@ -6,13 +11,13 @@ import os
 import shutil
 import sys
 from pathlib import Path
+
 _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 
 import argparse
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 try:
@@ -31,20 +36,29 @@ _ENV_KEYS = {
 }
 
 
+class MissingCredentialError(RuntimeError):
+    """Raised when a live provider cannot run because its environment key is unset."""
+
+
 def _resolve_provider(
     provider: str,
     mock: bool = False,
     api_key: Optional[str] = None,
 ) -> str:
+    """Return the provider to use, or raise. Never downgrade to mock."""
     if mock:
         return "mock"
     provider = (provider or "mock").lower()
     if provider == "mock":
         return "mock"
-    if provider in ("openai", "anthropic"):
+    if provider in _ENV_KEYS:
         key = api_key or os.environ.get(_ENV_KEYS[provider])
         if not key:
-            return "mock"
+            raise MissingCredentialError(
+                f"provider '{provider}' requires {_ENV_KEYS[provider]} to be set; "
+                "refusing to fall back to mock (knowledge.md §1.5). "
+                "Set the variable, or pass --mock explicitly if you really want mock output."
+            )
     return provider
 
 
