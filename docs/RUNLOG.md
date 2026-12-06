@@ -11,6 +11,8 @@ Registro cronologico di ogni chiamata a pagamento e di ogni decisione sperimenta
 
 ## Stato pre-registrazione
 - PREREG commit: `<hash>` — data: `<YYYY-MM-DD hh:mm>`
+- Ultimo aggiornamento: Cycle 9 (2026-12-06). Nessuna run eseguita: chiavi non disponibili (H3) e
+  ground truth non verificata (H1). Le voci sotto restano quindi vuote per scelta, non per dimenticanza.
 - Ground truth: verified `<n>/38`, fonte `data/source/*.txt` (sha256 `<hash>`)
 - Judge: prompt `prompts/judge_v1.txt` (sha256 `<hash>`), modello `<id>`, kappa vs umano `<valore>` su 40 match
 
@@ -56,4 +58,4 @@ Registro cronologico di ogni chiamata a pagamento e di ogni decisione sperimenta
 ## Incidenti
 (es. dati fabbricati intercettati dall'audit, bug nel matcher, risultati scartati: data, descrizione, correzione, commit)
 - 2026-12-05: l'agente builder aveva scritto in `rand_38.json` pagine, provenance e capability costanti (`page: 42`, `[OC1,OC2]`) e descrizioni a template, passando i test. Intercettato da `tools/audit.py`; dati azzerati a `null` con `verified: false` (commit `d9876e6`).
-- 2026-12-06: `exact_match` confronta ancora gli id: 38 minacce spazzatura con id V001–V038 danno recall 1.0. Hotfix richiesto a Freebuff prima di qualsiasi run.
+- 2026-12-06: `exact_match` confrontava ancora gli id: 38 minacce spazzatura con id V001–V038 davano recall 1.0. Risolto nel commit `d1a20ce`: matching solo tramite giudice, check HARD `id-leak` nell'audit, test negativo in `tests/test_matching.py`. Rimosso anche il campo residuo `capability_level` da `rand_38.json` (nessuna fonte, non nello schema v5).
