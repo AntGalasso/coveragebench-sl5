@@ -346,3 +346,64 @@ def test_cost_uses_supplied_prices(server):
     c.complete("hi")
     assert c.last_usage["estimated_usd"] == pytest.approx(100 * 2 / 1e6 + 50 * 4 / 1e6)
     assert c.budget.snapshot()["estimated_usd"] == pytest.approx(c.last_usage["estimated_usd"])
+
+
+# --------------------------------------------------------------------------- #
+# Empty / truncated responses must never be cached (D1, point 1a)
+
+def test_empty_response_not_cached(server, tmp_path):
+    server.content = ""
+    c = _client(server, cache_dir=tmp_path / "cache")
+    first = c.complete("hello")
+    assert first == ""
+    # second call must hit the network again (empty not cached)
+    hits_before = server.hits
+    second = c.complete("hello")
+    assert second == ""
+    assert server.hits > hits_before
+
+
+def test_finish_reason_length_not_cached(server, tmp_path):
+    # server returns content but with finish_reason=length
+
+    class _TruncHandler(_Handler):
+        def do_POST(self):  # noqa: N802
+            srv = self.server
+            srv.hits += 1
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            srv.requests.append({"path": self.path, "body": body, "headers": dict(self.headers)})
+            payload = {
+                "choices": [{"message": {"content": "partial"}, "finish_reason": "length"}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            }
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(payload).encode())
+
+    httpd = HTTPServer(("127.0.0.1", 0), _TruncHandler)
+    httpd.hits = 0
+    httpd.requests = []
+    httpd.content = "partial"
+    httpd.status = 200
+    httpd.fail_first = 0
+    httpd.delay = 0.0
+    httpd.prompt_tokens = 10
+    httpd.completion_tokens = 5
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base_url = f"http://127.0.0.1:{httpd.server_address[1]}/v1"
+        c = LLMClient(provider="adaption", model="deepseek-v4-flash", api_key=TEST_KEY,
+                      base_url=base_url, max_retries=0, base_delay=0.0, max_delay=0.0,
+                      sleep=lambda _s: None, cache_dir=tmp_path / "cache2")
+        first = c.complete("hello")
+        assert first == "partial"
+        hits_before = httpd.hits
+        second = c.complete("hello")
+        assert second == "partial"
+        assert httpd.hits > hits_before
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
