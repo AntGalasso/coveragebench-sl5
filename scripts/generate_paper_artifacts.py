@@ -34,6 +34,42 @@ SUMMARY_CSV_NAMES = [
     "live_summary.csv",
 ]
 
+# A cell with no verified, non-mock run carries this literal string. It is never
+# replaced by an estimate: a paper number must be traceable to results/.
+PENDING_RUN = "PENDING_RUN"
+DEFAULT_PLANNED_CONDITIONS = ("C0", "C4", "C6")
+RUNLOG_PATH = ROOT / "docs" / "RUNLOG.md"
+
+
+def _is_reportable(raw: Any) -> bool:
+    """Only real, judged runs on verified ground truth may enter a paper table."""
+    if not isinstance(raw, dict):
+        return False
+    if raw.get("mock") is not False:
+        return False
+    if raw.get("ground_truth_verified") is not True:
+        return False
+    return bool(raw.get("provider")) and bool(raw.get("model"))
+
+
+def _planned_conditions() -> List[str]:
+    path = ROOT / "configs" / "experiment.yaml"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        conditions = [str(c) for c in data.get("conditions", [])]
+    except (OSError, json.JSONDecodeError, AttributeError):
+        conditions = list(DEFAULT_PLANNED_CONDITIONS)
+    return conditions or list(DEFAULT_PLANNED_CONDITIONS)
+
+
+def _runlog_hash() -> str:
+    try:
+        import hashlib
+
+        return hashlib.sha256(RUNLOG_PATH.read_bytes()).hexdigest()
+    except OSError:
+        return "missing"
+
 
 def _import_matplotlib():
     try:
@@ -111,12 +147,12 @@ def _collect_json_records(results_dir: Path) -> List[Dict[str, Any]]:
                 source = name
             if isinstance(data, list):
                 for idx, item in enumerate(data):
-                    if isinstance(item, dict) and _has_method_info(item):
+                    if isinstance(item, dict) and _has_method_info(item) and _is_reportable(item):
                         records.append({"source": source, "raw": item, "index": idx})
             elif isinstance(data, dict):
                 if isinstance(data.get("results"), list):
                     for idx, item in enumerate(data["results"]):
-                        if isinstance(item, dict) and _has_method_info(item):
+                        if isinstance(item, dict) and _has_method_info(item) and _is_reportable(item):
                             records.append({"source": source, "raw": item, "index": idx})
                 # run_all_summary and similar dicts without per-method metrics are skipped
             seen_sources.add(name)
@@ -180,9 +216,9 @@ def _collect_records(results_dir: Any) -> List[Dict[str, Any]]:
         cand = ROOT / rd
         if cand.exists():
             rd = cand
+    # CSV summaries carry no provenance, so they cannot be traced to a run and
+    # are never promoted into a paper table.
     records = _collect_json_records(rd)
-    json_sources = {r["source"] for r in records}
-    records.extend(_collect_csv_records(rd, json_sources))
     # sort for determinism
     records.sort(key=lambda r: (str(r.get("source", "")), _result_method(r["raw"], r.get("index", 0)), r.get("index", 0)))
     return records
@@ -196,6 +232,7 @@ def _metrics_row(record: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "source": record.get("source", ""),
         "method": method,
+        "condition": raw.get("condition") or "",
         "total_pred": metrics.get("total_pred", 0),
         "unique_pred": metrics.get("unique_pred", 0),
         "matched": metrics.get("matched", 0),
@@ -214,16 +251,55 @@ def _fmt(x: Any) -> str:
     return str(x)
 
 
-def _render_markdown(rows: List[Dict[str, Any]]) -> str:
+def _planning_row(condition: str) -> Dict[str, Any]:
+    return {
+        "source": "planned",
+        "method": f"condition {condition}",
+        "condition": condition,
+        "total_pred": PENDING_RUN,
+        "unique_pred": PENDING_RUN,
+        "matched": PENDING_RUN,
+        "precision": PENDING_RUN,
+        "recall": PENDING_RUN,
+        "f1": PENDING_RUN,
+        "duplicate_rate": PENDING_RUN,
+        "total_tokens": PENDING_RUN,
+        "total_cost_usd": PENDING_RUN,
+    }
+
+
+def pending_rows(existing: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One PENDING_RUN row per planned condition that has no reportable run."""
+    seen = {str(row.get("condition") or "") for row in existing}
+    if not existing:
+        seen = set()
+    return [_planning_row(c) for c in _planned_conditions() if c not in seen]
+
+
+def _render_markdown(
+    rows: List[Dict[str, Any]],
+    pending: List[Dict[str, Any]] | None = None,
+    runlog_hash: str | None = None,
+) -> str:
+    pending = list(pending or [])
     lines = ["# Experiment Results", ""]
-    lines.append(f"Records: {len(rows)}")
+    if runlog_hash:
+        lines.append(f"RUNLOG sha256: `{runlog_hash}`")
+        lines.append("")
+    lines.append(f"Reportable runs: {len(rows)}. Pending cells: {len(pending)}.")
     lines.append("")
-    headers = ["Source", "Method", "Pred", "Unique", "Matched", "Precision", "Recall", "F1", "DupRate", "Tokens", "CostUSD"]
+    if not rows:
+        lines.append(
+            "No verified, non-mock run exists in `results/`. Every numeric cell is "
+            f"`{PENDING_RUN}` until one does; nothing here is an estimate."
+        )
+        lines.append("")
+    headers = ["Source", "Method", "Condition", "Pred", "Unique", "Matched", "Precision", "Recall", "F1", "DupRate", "Tokens", "CostUSD"]
     lines.append("| " + " | ".join(headers) + " |")
     lines.append("|" + "|".join(["---"] * len(headers)) + "|")
-    for r in rows:
+    for r in list(rows) + pending:
         vals = [
-            r["source"], r["method"], r["total_pred"], r["unique_pred"], r["matched"],
+            r["source"], r["method"], r.get("condition", ""), r["total_pred"], r["unique_pred"], r["matched"],
             _fmt(r["precision"]), _fmt(r["recall"]), _fmt(r["f1"]), _fmt(r["duplicate_rate"]),
             r["total_tokens"], _fmt(r["total_cost_usd"]),
         ]
@@ -232,21 +308,30 @@ def _render_markdown(rows: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def _render_latex(rows: List[Dict[str, Any]]) -> str:
+def _tex_value(value: Any) -> str:
+    if isinstance(value, float):
+        return f"{value:.4f}"
+    return str(value)
+
+
+def _render_latex(rows: List[Dict[str, Any]], pending: List[Dict[str, Any]] | None = None) -> str:
+    pending = list(pending or [])
     lines = []
     lines.append("\\begin{table}[htbp]")
     lines.append("\\centering")
-    lines.append("\\caption{Experiment results}")
-    lines.append("\\begin{tabular}{llrrrrrrrrr}")
+    lines.append("\\caption{Experiment results (PENDING_RUN = no verified run)}")
+    lines.append("\\begin{tabular}{lllrrrrrrrrr}")
     lines.append("\\hline")
-    lines.append("Source & Method & Pred & Unique & Matched & P & R & F1 & Dup & Tokens & Cost \\\\")
+    lines.append("Source & Method & Cond & Pred & Unique & Matched & P & R & F1 & Dup & Tokens & Cost \\\\")
     lines.append("\\hline")
-    for r in rows:
-        lines.append(
-            f"{r['source']} & {r['method']} & {r['total_pred']} & {r['unique_pred']} & {r['matched']} & "
-            f"{r['precision']:.4f} & {r['recall']:.4f} & {r['f1']:.4f} & {r['duplicate_rate']:.4f} & "
-            f"{r['total_tokens']} & {r['total_cost_usd']:.4f} \\\\"
-        )
+    for r in list(rows) + pending:
+        cells = [
+            r["source"], r["method"], r.get("condition", ""),
+            _tex_value(r["total_pred"]), _tex_value(r["unique_pred"]), _tex_value(r["matched"]),
+            _tex_value(r["precision"]), _tex_value(r["recall"]), _tex_value(r["f1"]),
+            _tex_value(r["duplicate_rate"]), _tex_value(r["total_tokens"]), _tex_value(r["total_cost_usd"]),
+        ]
+        lines.append(" & ".join(str(c) for c in cells) + " \\\\")
     lines.append("\\hline")
     lines.append("\\end{tabular}")
     lines.append("\\end{table}")
@@ -259,6 +344,7 @@ def _plot_coverage_curve(results: List[Dict[str, Any]], path: Path) -> None:
     if plt is None:
         return
     fig, ax = plt.subplots()
+    drew = False
     for idx, result in enumerate(results):
         metrics = _result_metrics(result)
         curve = metrics.get("coverage_curve", []) if isinstance(metrics, dict) else []
@@ -267,10 +353,11 @@ def _plot_coverage_curve(results: List[Dict[str, Any]], path: Path) -> None:
         xs = [entry.get("k", i + 1) if isinstance(entry, dict) else (i + 1) for i, entry in enumerate(curve)]
         ys = [entry.get("recall", 0.0) if isinstance(entry, dict) else 0.0 for entry in curve]
         ax.plot(xs, ys, marker="o", label=_result_method(result, idx))
+        drew = True
     ax.set_xlabel("k")
     ax.set_ylabel("Recall")
     ax.set_title("Coverage curve")
-    if results:
+    if drew:
         ax.legend()
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -308,7 +395,8 @@ def _plot_category_recall(results: List[Dict[str, Any]], path: Path) -> None:
     ax.set_ylabel("Recall")
     ax.set_title("Category recall")
     ax.set_ylim(0.0, 1.05)
-    if results:
+    handles, _labels = ax.get_legend_handles_labels()
+    if handles:
         ax.legend()
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -334,7 +422,9 @@ def _plot_precision_recall(results: List[Dict[str, Any]], path: Path) -> None:
     ax.set_xlim(0.0, 1.05)
     ax.set_ylim(0.0, 1.05)
     if results:
-        ax.legend()
+        handles, _labels = ax.get_legend_handles_labels()
+        if handles:
+            ax.legend()
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
@@ -417,6 +507,8 @@ def generate_paper_artifacts(
 
     records = _collect_records(results_dir)
     rows = [_metrics_row(r) for r in records]
+    pending = pending_rows(rows)
+    runlog_hash = _runlog_hash()
 
     plot_results = [{"method": r["raw"] and _result_method(r["raw"], r.get("index", 0)) or "", "metrics": _result_metrics(r["raw"])} for r in records]
     # ensure method key present
@@ -425,8 +517,8 @@ def generate_paper_artifacts(
 
     do_md, do_tex = _normalize_formats(formats)
 
-    md_text = _render_markdown(rows)
-    tex_text = _render_latex(rows)
+    md_text = _render_markdown(rows, pending, runlog_hash)
+    tex_text = _render_latex(rows, pending)
 
     written_tables: List[Path] = []
     target_dirs = []
@@ -457,7 +549,8 @@ def generate_paper_artifacts(
             (d / "results.tex").write_text(tex_text, encoding="utf-8")
             written_tables.extend([d / "summary.tex", d / "results.tex"])
 
-    if not no_plots:
+    # Figures only for reportable records: an empty plot is a claim of a flat result.
+    if not no_plots and records:
         _plot_coverage_curve(plot_results, figures_dir / "coverage_curve.png")
         _plot_category_recall(plot_results, figures_dir / "category_recall.png")
         _plot_precision_recall(plot_results, figures_dir / "precision_recall.png")
@@ -468,6 +561,8 @@ def generate_paper_artifacts(
         "tables_dir": str(tables_dir),
         "records": len(records),
         "rows": rows,
+        "pending": pending,
+        "runlog_hash": runlog_hash,
         "files": [str(p) for p in written_tables],
     }
 

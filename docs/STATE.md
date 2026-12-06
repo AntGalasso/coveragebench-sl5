@@ -37,6 +37,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | T1-SMOKE | Smoke Adaption: parser tollerante, p50/p95, token reali, costo solo da file prezzi, budget, redazione chiave, server locale nei test | DONE | `tools/smoke_adaption.py`; `tests/test_smoke_adaption.py` |
 | T3-RUNS | Griglia P0–P7 (richiede chiavi e budget approvati) | BLOCKED(H3) | — |
 | T4-PREREG | `docs/PREREG.md` con H1–H3, metriche primarie, regole di decisione, prima di ogni run a pagamento | DONE | `docs/PREREG.md`; `docs/RUNLOG.md` |
+| T5-PAPER | Artefatti paper solo da record verificati (`mock: false`, `ground_truth_verified: true`), `PENDING_RUN` su ogni cella senza run, nessuna figura vuota | DONE | `scripts/generate_paper_artifacts.py`; `paper/submission_writeup.md`; `tests/test_paper_artifacts.py`; `tests/test_submission_writeup.py` |
 | T5-REPORT | `results/REPORT.md` con registro claim → file → hash, e test che verifica i numeri del paper | OPEN | `results/REPORT.md`; `tests/test_claims_register.py` |
 | T5-CONTROLS | Mapping controlli SL5 → vettori, solo da file fornito dall'umano | BLOCKED(H1) | — |
 

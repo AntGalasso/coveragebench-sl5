@@ -2,116 +2,129 @@
 
 ## Abstract
 
-CoverageBench-SL5 is a reproducible benchmark that measures how well
-LLM-based threat-modeling methods cover a fixed set of 38 RAND attack
-vectors (RAND-38) on a notional, frontier-AI data centre. The benchmark
-targets the SL5 (Security Level 5) control baseline and a nation-state
-attacker profile. It provides deterministic mock execution, structured
-JSON/CSV outputs, and paper-ready tables and figures. All system
-descriptions are notional; no operational details of real facilities are
-included.
+CoverageBench-SL5 is a reproducible harness for measuring how well LLM-based
+threat-modelling methods cover a fixed set of 38 RAND attack vectors (RAND-38)
+on a notional frontier-AI data centre, under an SL5 control baseline and a
+nation-state attacker profile. This version delivers the measurement
+infrastructure: a declarative condition registry (C0-C8), a batch LLM judge
+with a dedicated verdict cache, a resumable concurrent grid runner, an atomic
+response cache with retry/backoff, and a truth gate that refuses fabricated
+provenance.
+
+No verified measurement exists yet. The ground truth is an unverified
+hypothesis set (the RAND source text is not in the repository), and no judged,
+non-mock run has been executed. Every numeric cell in this paper is therefore
+`PENDING_RUN`; no coverage, precision or cost figure is reported, estimated or
+implied.
 
 ## Research Gap
 
-Existing threat-modeling evaluations often rely on ad-hoc scenario lists,
-inconsistent metrics, or live LLM calls that are hard to reproduce. There
-is a lack of a small, auditable benchmark that (i) fixes the ground-truth
-attack space, (ii) reports coverage-oriented metrics such as vector recall
-and category recall, and (iii) supports reproducible, offline execution.
-CoverageBench-SL5 addresses this gap by combining a fixed RAND-38 ground
-truth, a notional SL5 system description, and deterministic experiment
-runners.
+Threat-modelling evaluations often rely on ad-hoc scenario lists, inconsistent
+metrics, or live LLM calls that are hard to reproduce and expensive to repeat.
+There is a lack of a small, auditable benchmark that (i) fixes the ground-truth
+attack space, (ii) scores coverage with an explicit judge rather than string
+matching, and (iii) can run a multi-model grid without corrupting data or
+silently re-paying for completed work. CoverageBench-SL5 addresses the
+infrastructure half of that gap; the empirical half is `PENDING_RUN` until the
+ground truth is verified and a run is judged.
 
 ## Hypotheses (H1-H3)
 
-- **H1 (Coverage):** A multi-agent pipeline (generator + critic + dedup +
-  control mapper + verifier) achieves higher vector recall and F1 than
-  single-pass baseline methods (stride, attack-tree, checklist).
-- **H2 (Precision trade-off):** Adding critic revision and verification
-  improves precision without a proportional loss in recall, improving the
-  precision/recall trade-off relative to generation alone.
-- **H3 (Ablation):** Each pipeline component (critic, deduplication,
-  control mapping/verification) contributes measurably to final coverage;
-  removing any component degrades recall or increases duplicate rate.
+Pre-registered in `docs/PREREG.md` before any paid run:
+
+- **H1 (coverage):** `recall(C6) > recall(C0)` on the same model, system and
+  seed. Status: `PENDING_RUN` (not tested).
+- **H2 (difficult categories):** C6 improves recall over C0 on *Physical*,
+  *Insider* and *Supply Chain* vectors. Status: `PENDING_RUN` (not tested).
+- **H3 (duplication):** `duplicate_rate(C4) > duplicate_rate(C6)`. Status:
+  `PENDING_RUN` (not tested).
+
+No hypothesis is promoted to a claim without a judged run on verified ground
+truth, a bootstrap interval and a paired permutation test.
 
 ## Ground Truth: RAND-38 & SL5
 
-The ground truth consists of 38 RAND attack vectors (`data/rand_vectors/rand_38.json`),
-each annotated with category, asset, prerequisites, capability level,
-in-scope flag, and SL5 controls. The target system is a notional
-frontier-AI data centre described in `data/system_description/notional_dc.md`.
-The default attacker profile is `nation-state` (see
-`configs/attacker_profiles.yaml`). Security controls are drawn from the SL5
-baseline; no real facility or operational security detail is represented.
+`data/rand_vectors/rand_38.json` currently holds 38 records with
+`verified: false`, `page: null`, `source_quote: null`, `description: null` and
+`capability: null`. They preserve category, asset and prerequisite hypotheses so
+the pipeline can be exercised, but they are not ground truth and no metric
+computed against them is reportable. `tools/audit.py` rejects any non-null
+provenance on an unverified record and any value repeated across all records.
+
+SL5 control identifiers are not in this repository; the verifier does not
+require them and no control code is invented. When the human supplies
+`data/source/rand_table5_1.txt`, task `T0-GT` can code pages, quotes and
+descriptions, and only then can coverage be measured.
 
 ## Method: Multi-Agent Pipeline
 
-The benchmark evaluates the following methods:
+Conditions are declarative stage lists in `src/core/registry.py`:
 
-- **Baselines:** `stride`, `attack_tree`, `checklist` (single-pass
-  generation).
-- **Pipeline variants:** `gen_critic`, `gen_critic_dedup`, `full_pipeline`
-  (generation, critic revision, deduplication, control mapping, verification).
-- **Ablations:** `gen_only`, `gen_critic`, `gen_critic_dedup@t`,
-  `full_pipeline@t` across dedup thresholds.
+| Condition | Stages |
+|---|---|
+| C0 | generate |
+| C1 | decompose |
+| C2 | decompose, critic |
+| C3 | decompose, attack-tree |
+| C4 | attack-tree, critic |
+| C5 | decompose, attack-tree, critic |
+| C6 | decompose, attack-tree, critic, atomic-dedup, verify |
+| C7 | decompose, attack-tree, critic, atomic-dedup |
+| C8 | decompose, attack-tree, critic, atomic-dedup, critic, verify |
 
-Core components (`src/`):
+Each condition has its own prompt file (`prompts/c0.txt` ... `prompts/c8.txt`),
+so the conditions differ in instruction, not only in orchestration.
 
-- `ThreatGenerator` produces candidate threats.
-- `ThreatCritic` revises and refines candidates.
-- `deduplicate` removes near-duplicate threats.
-- `ControlMapper` maps threats to SL5 controls.
-- `ThreatVerifier` filters invalid predictions.
+Matching is judge-only: `src/evaluation/judge.py` sends every candidate and the
+whole ground truth in one request, returns candidate-to-vector verdicts, and
+caches them under `(candidate_hash, gt_hash, judge_model, prompt_hash)`. There is
+no comparison of vector identifiers and no lexical similarity; the audit treats
+either as a hard failure. Scoring a run costs one judge call, not one per pair.
 
-Metrics reported per method:
-
-- `total_pred`, `unique_pred`, `matched`
-- `precision`, `recall`, `f1`
-- `duplicate_rate`
-- `category_recall` (per RAND category)
-- `coverage_curve` (recall vs. k)
-- cost summary (`total_tokens`, `total_cost_usd`)
-
-Runners (`experiments/`) write JSON/CSV outputs; the artifact generator
-(`scripts/generate_paper_artifacts.py`) produces Markdown/LaTeX tables and
-PNG figures (coverage curve, category recall, precision/recall trade-off)
-with the matplotlib Agg backend.
+Execution: `experiments/run_grid.py` runs conditions x models x seeds x systems
+in a bounded worker pool, appends each finished job to
+`results/checkpoints/<grid_id>.jsonl`, resumes without re-paying completed
+tuples, and stamps every record with `git_sha`, `config_hash`, `prompt_hash`,
+`schema_version`, real token usage and a cost only when prices are known.
 
 ## Results and Ablations
 
-Results are generated deterministically in mock mode (no network) and can be
-reproduced with:
+`PENDING_RUN`.
+
+| Condition | Vector recall | Precision | F1 | Duplicate rate | Cost / vector |
+|---|---|---|---|---|---|
+| C0 | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN |
+| C4 | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN |
+| C6 | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN | PENDING_RUN |
+
+Tables and figures are generated only from verified, non-mock records in
+`results/`:
 
 ```bash
-python experiments/run_all.py --mock --no-plots
+python experiments/run_grid.py --config configs/experiment.yaml --resume
 python scripts/generate_paper_artifacts.py
 ```
 
-In deterministic mock mode, predictions are generic placeholders, so
-coverage metrics are zero by construction; this mode exists for
-reproducibility and CI. Real provider runs (OpenAI/Anthropic/local) use the
-same evaluation path and report non-trivial coverage. The pipeline and
-ablation artifacts (`results/figures/`, `results/tables/`) contain the
-per-method tables and plots described above; ablation rows isolate the
-effect of critic, deduplication, and verification stages.
+With no reportable record, the generator emits the `PENDING_RUN` table above and
+no figures, because an empty plot would read as a measured flat result. Mock
+runs are excluded from paper tables by construction.
 
 ## Limitations
 
-- Mock mode does not reflect real LLM capability; reported zero coverage is
-  an artifact of placeholder generation.
-- Ground truth is limited to 38 RAND vectors and a single notional system
-  description; generalisation to other facilities is not claimed.
-- Matching between predictions and ground truth depends on a similarity
-  threshold (default 0.6) and may miss semantically equivalent phrasings.
-- Cost estimates are provider/model dependent and are only meaningful for
-  real runs.
+- The ground truth is unverified; every coverage number is `PENDING_RUN`.
+- No live run has been executed, so no latency, token or cost figure exists.
+- The mock provider cannot imitate RAND categories or produce judge verdicts;
+  it exercises plumbing only and its metrics are zero.
+- Judge-based matching is only as good as the judge; oracle and null controls
+  (`recall >= 0.95`, `recall <= 0.05`) and 40 human-adjudicated matches
+  (Cohen's kappa) are required before any judged result is cited. Status:
+  `PENDING_RUN`.
+- Prices are supplied by the operator; without them cost is `null`, never a
+  guess.
 
 ## Infohazard Safety
 
-All content in this repository is notional. The data centre description,
-attack vectors, and controls are synthetic and contain no operational
-details of real facilities, no targeting information, and no actionable
-offensive instructions. Experiments default to a deterministic mock
-provider and require no network access. No real-world exploitation guidance
-is provided; the benchmark is intended for defensive coverage measurement
-only.
+All content is notional. The data-centre description, attack vectors and
+controls are synthetic, contain no operational detail of real facilities, no
+targeting information and no actionable offensive instruction. Experiments are
+offline by default; no output is published before review.
