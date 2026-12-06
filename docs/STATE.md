@@ -1,6 +1,6 @@
 # STATE — CoverageBench-SL5
 
-Ultimo aggiornamento: Cycle 10 (2026-12-06), metaprompt v6 (`docs/Metaprompt06.md`), Step 2.
+Ultimo aggiornamento: Cycle 11 (2026-12-06), metaprompt v6 (`docs/Metaprompt06.md`), Step 2 — ORACLE FAIL.
 Ruolo: BUILDER. Gate di verità: `python tools/audit.py`.
 Baseline di questo ciclo (stato trovato, non prodotto qui): `e31f38c`.
 
@@ -23,8 +23,8 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 |---|---|---|---|
 | 0 — verifica dello stato dichiarato | DONE | `e31f38c` + commit di questo aggiornamento | audit 23/0/3, pytest 206, GT 38/38 tracciabile; due divergenze dichiarate sotto |
 | 1 — test derivato, non indebolito | DONE | commit "Derive ground_truth_verified from the data" | due fixture: file reale → `True`, copia con un vettore non verificato → `False` |
-| 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED(H4) | commit "Add the judge validity controls and their offline tests" | harness completo (ORACLE/NULL/SCOPE/DUP/SHUFFLE/STRICTNESS) + 25 test offline; il CLI si ferma senza `ADAPTION_API_KEY` e non scrive nulla: **nessun numero ORACLE/NULL esiste ancora** |
-| 3 — stima budget e STOP per approvazione | BLOCKED(H4) | commit "Calibrate the budget estimate from the MVE token log" | stima calibrata su `mve_run002`: 81.945 token e **0,0167 USD provvisori** (tetti 5 USD / 4.000.000 token, dentro); proiezione per condizione non misurabile, vedi sotto |
+| 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED(H4) | commit "Run judge validity controls (ORACLE FAIL 0/36)" | runner lanciato con chiave visibile: ORACLE **FAIL** (self-match 0,000, 0/36), NULL PASS (0/24); crash SCOPE per typo (corretto); DUP/SHUFFLE/STRICTNESS non eseguiti. Giudice restituisce risposte vuote su batch da 72 item (max_tokens=4096). STOP per decisione umana |
+| 3 — stima budget e STOP per approvazione | BLOCKED(H4) | commit "Calibrate the budget estimate from the MVE token log" | stima calibrata su `mve_run002`: 81.945 token e **0,0167 USD provvisori** (tetti 5 USD / 4.000.000 token, dentro); proiezione per condizione non misurabile, vedi sotto. Non approvato: dipende dal passaggio di ORACLE/NULL |
 | 4 — griglia pre-registrata | BLOCKED(H4) | — | richiede approvazione del tetto di spesa |
 | 5 — pacchetto di adjudication (T0-PREC) | BLOCKED(H2) | — | serve la run giudicata della Fase 4 |
 | 6 — statistiche | BLOCKED | — | dipende dallo Step 4 |
@@ -42,7 +42,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | T0-GT | Ground truth dei 38 vettori RAND derivata da `data/source/rand_table5_1.txt` (page + source_quote + capability) | DONE | `data/rand_vectors/rand_38.json`; `tests/test_rand_vectors_schema.py`; `tools/audit.py` |
 | T0-JUDGE | Judge LLM a batch con cache dedicata `(candidate_hash, gt_hash, judge_model)`, prompt versionato, controlli Oracle/Null | DONE | `src/evaluation/judge.py`; `prompts/judge_v1.txt`; `tests/test_matching.py` |
 | T0-M | Baseline embedding, 40 match CSV e Cohen's kappa (richiede adjudication umana) | OPEN | `results/judge_adjudication_40.csv` |
-| T0-VALIDITY | Controlli ORACLE / NULL / DUP / SHUFFLE / STRICTNESS / MEMORIZATION | BLOCKED(H4) | `tests/validity/`; `tools/validity_controls.py`; `src/evaluation/validity.py` |
+| T0-VALIDITY | Controlli ORACLE / NULL / DUP / SHUFFLE / STRICTNESS / MEMORIZATION | BLOCKED(H4) | `tests/validity/`; `tools/validity_controls.py`; `src/evaluation/validity.py`; `results/validity/oracle.json`; `results/validity/null.json` |
 | T0-PREC | Campione manuale di validità (≥60 minacce stratificate) + IC | BLOCKED(H2) | `results/adjudication_sample.csv` |
 | T1-CLIENT | llm_client: usage/costo, retry+backoff, timeout 120 s, cache atomica, budget guard, riparazione JSON | DONE | `src/models/llm_client.py`; `tests/test_llm_client.py`; `configs/models.yaml` |
 | T1-RUNNER | Runner a griglia da config, `--max-workers`, checkpoint atomico, `--resume`, manifest, `BUDGET_TOKENS`, `scripts/estimate_budget.py` | DONE | `scripts/estimate_budget.py`; `experiments/run_grid.py`; `tests/test_run_grid.py` |
@@ -124,17 +124,24 @@ Dove sta cosa:
 - `prompts/judge_v1_strict.txt`, `prompts/judge_v1_lenient.txt` — le due varianti di STRICTNESS, con gli stessi placeholder.
 - `configs/prices.yaml` — tabella prezzi provvisoria fornita dall'operatore (deepseek-v4-flash 0.04/0.13, gemma-4-31b-it 0.09/0.34, glm-5.2 1/4), `verified_on: null`.
 
-**Perché non ci sono numeri ORACLE/NULL.** `ADAPTION_API_KEY` non è visibile a questo
-processo: assente da `os.environ`, e assente anche a livello utente e macchina su Windows
-(`[Environment]::GetEnvironmentVariable(...,"User"|"Machine")` restituisce stringa vuota).
-Il runner quindi esce con codice 2 prima di qualsiasi chiamata e non crea file:
+**Risultati del run reale (Cycle 11).** `ADAPTION_API_KEY` è ora visibile al processo
+(letta dalla variabile utente Windows). Il runner è stato lanciato con
+`BUDGET_TOKENS=4000000` e tetto 5 USD:
 
-```
-validity controls refused: ADAPTION_API_KEY is not set in this process.
-These are real judge calls; there is no mock fallback. Nothing was run or written.
-```
+| Controllo | Esito | Dettaglio |
+|---|---|---|
+| ORACLE | **FAIL** | self-match broad 0,000 (0/36), full 0,000, cross-talk 0,00 (soglia ≥ 0,85) |
+| NULL | PASS | 0/24 matchati (0,000 ≤ 0,10) |
+| SCOPE | crash (bug) | `KeyError: 'hit_out_of_scope'` — typo corretto in `src/evaluation/validity.py` |
+| DUP / SHUFFLE / STRICTNESS | non eseguiti | il runner si è fermato sul crash SCOPE |
 
-Nessun numero è stato inventato al posto di ORACLE/NULL.
+Causa di ORACLE=0/36: il giudice (`deepseek-v4-flash`) restituisce risposte vuote
+(`content_chars=0`, `completion_tokens=4096=max_tokens`) per le chiamate con 72 item
+(36 candidati + 36 GT). Una chiamata su sottoinsieme (2×36) produce JSON valido.
+Le risposte vuote sono cached in `cache/validity/`. Decisione umana richiesta
+(batch size / max_tokens / modello). Vedi `.bus/NEED_HUMAN.md`.
+
+Nessun numero inventato: ORACLE/NULL sono misurati sulle chiamate reali.
 
 ### Difetto trovato e corretto: l'usage per record era cumulativo
 

@@ -245,7 +245,7 @@ def scope_measurement(judge: Any, threats: Sequence[Any], truth: Sequence[Any]) 
     return {
         "n_probes": len(threats),
         "probes": rows,
-        "all_hit_out_of_scope": bool(rows) and all(row["hit_out_of_scope"] for row in rows),
+        "all_hit_out_of_scope": bool(rows) and all(row["hit_out_of_scope_vector"] for row in rows),
         "note": "scope handling, excluded from coverage by in_scope=false",
     }
 
