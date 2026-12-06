@@ -351,6 +351,7 @@ class LLMClient:
                 price_output_per_million=self.prices.get("output_per_million"),
             )
         self.last_usage: Dict[str, Any] = {}
+        self._last_finish_reason: Optional[str] = None
         self.log: List[Dict[str, Any]] = []
         self._lock = threading.Lock()
         # single-flight: concurrent workers asking for the same key make one paid call
@@ -555,8 +556,12 @@ class LLMClient:
             if self.cache is not None:
                 hit = self.cache.get(key)
                 if hit is not None and isinstance(hit.get("text"), str):
-                    self._record_usage(hit.get("usage"), cached=True, content=hit["text"])
-                    return hit["text"]
+                    cached_text = hit["text"]
+                    cached_fr = hit.get("finish_reason")
+                    # Never reuse empty or truncated (finish_reason=length) replies.
+                    if cached_text.strip() and cached_fr != "length":
+                        self._record_usage(hit.get("usage"), cached=True, content=cached_text)
+                        return cached_text
 
             if self.budget is not None:
                 self.budget.ensure_capacity()
@@ -570,8 +575,18 @@ class LLMClient:
             else:  # pragma: no cover - constructor rejects other values
                 raise ProviderError(f"Unsupported provider: {self.provider!r}")
 
-            if self.cache is not None:
-                self.cache.put(key, {"text": text, "usage": self.last_usage, "schema_version": self.schema_version})
+            last_fr = getattr(self, "_last_finish_reason", None)
+            # Never cache empty or truncated (finish_reason=length) replies.
+            if self.cache is not None and str(text).strip() and last_fr != "length":
+                self.cache.put(
+                    key,
+                    {
+                        "text": text,
+                        "usage": self.last_usage,
+                        "finish_reason": last_fr,
+                        "schema_version": self.schema_version,
+                    },
+                )
             return text
 
     def _key_lock(self, key: str) -> threading.Lock:
@@ -671,7 +686,9 @@ class LLMClient:
             {"Authorization": f"Bearer {key}"},
         )
         try:
-            content = obj["choices"][0]["message"]["content"] or ""
+            choice = obj["choices"][0]
+            content = choice["message"]["content"] or ""
+            self._last_finish_reason = choice.get("finish_reason")
         except (KeyError, IndexError, TypeError):
             raise ProviderError(
                 f"provider={self.provider} response had no choices[0].message.content"
@@ -705,6 +722,7 @@ class LLMClient:
         content = "".join(
             str(block.get("text", "")) for block in blocks if isinstance(block, dict)
         )
+        self._last_finish_reason = obj.get("stop_reason")
         self._record_usage(obj.get("usage"), cached=False, content=content)
         return content
 
@@ -732,6 +750,7 @@ class LLMClient:
             if isinstance(obj.get(field), str):
                 content = obj[field]
                 break
+        self._last_finish_reason = None
         self._record_usage(obj.get("usage"), cached=False, content=content)
         return content
 

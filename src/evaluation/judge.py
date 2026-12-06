@@ -127,8 +127,17 @@ class BatchJudge:
             self.cache = DiskCache(cache_dir)
         self.calls = 0
         self.cache_hits = 0
+        self.empty_responses = 0
+        self.parse_failures = 0
         self.last_error: Optional[str] = None
         self.last_prompt_hash = self.prompt_hash
+
+    def reset_counters(self) -> None:
+        self.calls = 0
+        self.cache_hits = 0
+        self.empty_responses = 0
+        self.parse_failures = 0
+        self.last_error = None
 
     # ------------------------------------------------------------------ #
     def _cache_key(self, candidate_hash: str, gt_hash: str) -> str:
@@ -177,12 +186,23 @@ class BatchJudge:
             text = self.client.complete(
                 prompt, max_tokens=self.max_tokens, temperature=self.temperature
             )
+        except Exception as exc:  # a judge failure must not crash the grid
+            self.last_error = f"{type(exc).__name__}"
+            self.parse_failures += 1
+            return {}
+        if not text or not str(text).strip():
+            self.last_error = "empty response"
+            self.empty_responses += 1
+            return {}
+        try:
             payload = extract_json(text, expect="object")
         except SchemaValidationError as exc:
             self.last_error = f"schema: {exc}"
+            self.parse_failures += 1
             return {}
-        except Exception as exc:  # a judge failure must not crash the grid
+        except Exception as exc:
             self.last_error = f"{type(exc).__name__}"
+            self.parse_failures += 1
             return {}
         self.calls += 1
         verdicts = parse_verdicts(payload, len(predictions), len(ground_truth))

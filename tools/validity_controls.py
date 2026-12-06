@@ -243,6 +243,14 @@ def run_control(name: str, args: Any, ctx: Dict[str, Any], ground_truth: Sequenc
         )
         result = V.strictness_measurement(runs, strict, lenient, truth)
         result["source_runs"] = str(args.runs)
+        result["strict_empty_responses"] = strict.empty_responses
+        result["strict_parse_failures"] = strict.parse_failures
+        result["strict_calls"] = strict.calls
+        result["strict_cache_hits"] = strict.cache_hits
+        result["lenient_empty_responses"] = lenient.empty_responses
+        result["lenient_parse_failures"] = lenient.parse_failures
+        result["lenient_calls"] = lenient.calls
+        result["lenient_cache_hits"] = lenient.cache_hits
         return result
 
     raise ValidityError(f"unknown control: {name}")
@@ -351,7 +359,13 @@ def main(argv: Any = None) -> int:
         "controls": {},
     }
     failed = 0
+    invalid = 0
     for name in selected:
+        # reset per-control judge counters so empty/parse metrics are per control
+        try:
+            ctx["judge"].reset_counters()
+        except Exception:
+            pass
         before = ctx["budget"].snapshot()
         try:
             result = run_control(name, args, ctx, grounds)
@@ -361,16 +375,45 @@ def main(argv: Any = None) -> int:
             failed += 1
             continue
         after = ctx["budget"].snapshot()
+        # per-control empty/parse metrics from the judge used
+        if name == "strictness":
+            empty_r = int(result.get("strict_empty_responses", 0)) + int(result.get("lenient_empty_responses", 0))
+            parse_f = int(result.get("strict_parse_failures", 0)) + int(result.get("lenient_parse_failures", 0))
+            calls_j = int(result.get("strict_calls", 0)) + int(result.get("lenient_calls", 0))
+            cache_h = int(result.get("strict_cache_hits", 0)) + int(result.get("lenient_cache_hits", 0))
+        else:
+            j = ctx["judge"]
+            empty_r = j.empty_responses
+            parse_f = j.parse_failures
+            calls_j = j.calls
+            cache_h = j.cache_hits
+        total_j = empty_r + parse_f + calls_j
+        empty_rate = (empty_r / total_j) if total_j else 0.0
+        result["empty_responses"] = empty_r
+        result["parse_failures"] = parse_f
+        result["judge_calls"] = calls_j
+        result["judge_cache_hits"] = cache_h
+        result["empty_response_rate"] = empty_rate
+        is_invalid = empty_r > 0 or parse_f > 0
+        if is_invalid:
+            result["status"] = "invalid"
+            result["passed"] = None
         record = {**result, **_provenance(name, args, ctx["judge"], grounds, table, _usage_delta(before, after))}
         save_json(out_dir / f"{name}.json", record)
         _print_result(name, record)
+        if is_invalid:
+            print(f"  {name}: INVALID (empty={empty_r}, parse_failures={parse_f}, empty_rate={empty_rate:.3f})")
         summary["controls"][name] = {
-            "status": "measured",
-            "passed": bool(record.get("passed")),
+            "status": "invalid" if is_invalid else "measured",
+            "passed": None if is_invalid else bool(record.get("passed")),
             "file": str((out_dir / f"{name}.json").relative_to(_ROOT)) if str(out_dir).startswith(str(_ROOT)) else str(out_dir / f"{name}.json"),
             "estimated_usd": record.get("estimated_usd"),
+            "empty_response_rate": empty_rate,
+            "parse_failures": parse_f,
         }
-        if name in {"oracle", "null", "shuffle"} and not record.get("passed"):
+        if is_invalid:
+            invalid += 1
+        elif name in {"oracle", "null", "shuffle"} and not record.get("passed"):
             failed += 1
 
     budget = ctx["budget"].snapshot()
@@ -379,8 +422,11 @@ def main(argv: Any = None) -> int:
     summary["oracle_passed"] = summary["controls"].get("oracle", {}).get("passed")
     summary["null_passed"] = summary["controls"].get("null", {}).get("passed")
     summary["failed"] = failed
+    summary["invalid"] = invalid
     save_json(out_dir / "summary.json", summary)
     print(f"\nbudget: {budget['total_tokens']} tokens, ${budget['estimated_usd']} (cap ${cap_usd})")
+    if invalid:
+        return 4
     return 0 if failed == 0 else 3
 
 

@@ -131,3 +131,41 @@ Se la scadenza arriva prima che esistano run giudicati e verificati, la consegna
 
 Tutto il materiale e' notional. Nessun dettaglio operativo di impianti reali, nessuna
 istruzione offensiva azionabile. Nessuna pubblicazione prima della review.
+
+## Deviations
+
+### D1 — Judge calibration (2026-12-06, Cycle 11)
+
+**Motivo:** il giudice `deepseek-v4-flash` con `max_tokens=4096` restituiva risposte
+vuote (`content_chars=0`, `completion_tokens=max_tokens`) su batch da 72 item
+(36 candidati + 36 GT). Il controllo ORACLE misurava 0/36, indistinguibile da
+"il giudice non emette verdetti". Nessuna scelta guidata dai risultati della griglia.
+
+**Codice (punto 1):**
+- `LLMClient`: non si cachano risposte vuote né con `finish_reason=length`; il cache
+  hit ignora entry vuote/troncate. `finish_reason` salvato nell'entry di cache.
+- `BatchJudge`: risposta vuota/non parsabile → `INVALID` (non recall 0), con
+  `empty_response_rate` e `parse_failures` nel JSON. Exit code distinto (4).
+- `tools/clean_empty_cache.py`: rimuove solo le entry di cache con testo vuoto.
+
+**Probe (punto 2):** 3 batch da 10 minacce vs tutti i 38 vettori, `max_tokens=16000`.
+- `deepseek-v4-flash`: empty_rate=0.000, parse_ok=1.000 → **scelto** (primo).
+- `glm-5.2`: empty_rate=0.000, parse_ok=1.000 (passa, ma deepseek e' il primo).
+- Generatore: `gemma-4-31b-it` (mai judge = generator).
+
+**Configurazione scelta per i controlli:**
+- Giudice: `deepseek-v4-flash`, temperatura 0.
+- `max_tokens`: 16000.
+- Batch: una chiamata per controllo (BatchJudge non batcha internamente); ORACLE 36+36,
+  NULL 24+36, SCOPE 2+36, DUP 30+36, SHUFFLE 36+36.
+
+**Tentativi fatti:**
+1. `deepseek-v4-flash`, max_tokens=4096, batch 72 item → risposte vuote (content_chars=0).
+2. `deepseek-v4-flash`, max_tokens=16000, batch 10 item (probe) → passa (empty_rate=0,
+   parse_ok=100%).
+3. `glm-5.2`, max_tokens=16000, batch 10 item (probe) → passa (empty_rate=0,
+   parse_ok=100%), ma deepseek e' il primo.
+
+**Rilancio (punto 4):** tutti i controlli con la configurazione scelta. Se ORACLE >= 0.85
+  e NULL <= 0.10: ricalcolo stima con dati reali; se <= 5 USD e <= BUDGET_TOKENS,
+  eseguo Step 4 senza fermarmi. Altrimenti STOP.
