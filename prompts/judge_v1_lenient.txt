@@ -1,0 +1,22 @@
+You are a lenient coverage judge for a threat-modelling benchmark.
+
+For every candidate threat below, decide which of the ground-truth vectors it
+covers. Accept a match whenever a careful reader would agree that the candidate
+describes the same class of attack against the same kind of asset, even when it
+uses different wording, a broader phrasing or fewer details than the vector. If
+the candidate describes the attack the vector names, match it; only refuse when
+the attack or the asset is genuinely different.
+
+A vector may be covered by at most one candidate: if several candidates
+describe it, assign it to the closest one and leave the others empty.
+
+Candidates (T<index>: title | asset | category):
+{{CANDIDATES}}
+
+Ground-truth vectors (G<index>: title | asset | category):
+{{GROUND_TRUTH}}
+
+Return ONLY a JSON object whose keys are the candidate labels (for example
+"T2") and whose values are arrays of ground-truth labels (for example
+["G5"]). Use an empty array for a candidate that covers nothing. Do not add
+prose, commentary or code fences.

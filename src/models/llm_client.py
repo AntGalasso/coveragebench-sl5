@@ -165,7 +165,14 @@ class DiskCache:
 
 
 class BudgetGuard:
-    """Thread-safe accounting of real tokens and estimated USD for a whole grid."""
+    """Thread-safe accounting of real tokens and estimated USD.
+
+    A guard may have a ``parent``: the child keeps the numbers for one run (so a
+    record reports *its own* usage, not the grid's cumulative total) and forwards
+    every call to the parent, which enforces the approved ceiling across all
+    children. ``cost_known=True`` on a parent is how the parent gates ``max_usd``
+    when its children are the ones holding the per-model prices.
+    """
 
     def __init__(
         self,
@@ -173,6 +180,8 @@ class BudgetGuard:
         max_tokens: Optional[int] = None,
         price_input_per_million: Optional[float] = None,
         price_output_per_million: Optional[float] = None,
+        parent: Optional["BudgetGuard"] = None,
+        cost_known: Optional[bool] = None,
     ) -> None:
         self.max_usd = None if max_usd is None else float(max_usd)
         self.max_tokens = None if max_tokens is None else int(max_tokens)
@@ -185,6 +194,9 @@ class BudgetGuard:
         self.cost_known = (
             price_input_per_million is not None and price_output_per_million is not None
         )
+        if cost_known is not None:
+            self.cost_known = bool(cost_known)
+        self.parent = parent
         self._lock = threading.Lock()
 
     @property
@@ -201,6 +213,8 @@ class BudgetGuard:
 
     def ensure_capacity(self) -> None:
         """Refuse the next call *before* it is paid for."""
+        if self.parent is not None:
+            self.parent.ensure_capacity()
         with self._lock:
             if self.max_tokens is not None and self.total_tokens >= self.max_tokens:
                 raise BudgetExceededError(
@@ -218,21 +232,48 @@ class BudgetGuard:
         estimated_usd: Optional[float],
     ) -> None:
         with self._lock:
-            self.calls += 1
-            if prompt_tokens is not None:
-                self.prompt_tokens += int(prompt_tokens)
-            if completion_tokens is not None:
-                self.completion_tokens += int(completion_tokens)
-            if estimated_usd is not None:
-                self.estimated_usd += float(estimated_usd)
-            if self.max_tokens is not None and self.total_tokens > self.max_tokens:
-                raise BudgetExceededError(
-                    f"token budget exceeded: {self.total_tokens} > {self.max_tokens}"
-                )
-            if self.max_usd is not None and self.cost_known and self.estimated_usd > self.max_usd:
-                raise BudgetExceededError(
-                    f"USD budget exceeded: {self.estimated_usd:.6f} > {self.max_usd:.6f}"
-                )
+            self._add(prompt_tokens, completion_tokens, estimated_usd)
+            error = self._exceeded()
+        if self.parent is not None:
+            self.parent.record_totals(prompt_tokens, completion_tokens, estimated_usd)
+        if error:
+            raise BudgetExceededError(error)
+
+    def record_totals(
+        self,
+        prompt_tokens: Optional[int],
+        completion_tokens: Optional[int],
+        estimated_usd: Optional[float],
+    ) -> None:
+        """Account a child guard's call; USD is passed in already converted."""
+        with self._lock:
+            self._add(prompt_tokens, completion_tokens, estimated_usd)
+            error = self._exceeded()
+        if self.parent is not None:
+            self.parent.record_totals(prompt_tokens, completion_tokens, estimated_usd)
+        if error:
+            raise BudgetExceededError(error)
+
+    def _add(
+        self,
+        prompt_tokens: Optional[int],
+        completion_tokens: Optional[int],
+        estimated_usd: Optional[float],
+    ) -> None:
+        self.calls += 1
+        if prompt_tokens is not None:
+            self.prompt_tokens += int(prompt_tokens)
+        if completion_tokens is not None:
+            self.completion_tokens += int(completion_tokens)
+        if estimated_usd is not None:
+            self.estimated_usd += float(estimated_usd)
+
+    def _exceeded(self) -> Optional[str]:
+        if self.max_tokens is not None and self.total_tokens > self.max_tokens:
+            return f"token budget exceeded: {self.total_tokens} > {self.max_tokens}"
+        if self.max_usd is not None and self.cost_known and self.estimated_usd > self.max_usd:
+            return f"USD budget exceeded: {self.estimated_usd:.6f} > {self.max_usd:.6f}"
+        return None
 
     def snapshot(self) -> Dict[str, Any]:
         with self._lock:

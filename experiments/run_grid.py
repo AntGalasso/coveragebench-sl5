@@ -227,13 +227,22 @@ def run_grid(
 
     def execute(job: Dict[str, Any]) -> Dict[str, Any]:
         entry = job["entry"]
+        # One guard per job: the record reports this run's tokens, the parent
+        # guard below still enforces the approved ceiling over the whole grid.
+        job_budget = BudgetGuard(
+            max_usd=max_usd,
+            max_tokens=max_tokens,
+            price_input_per_million=(prices or {}).get("input_per_million"),
+            price_output_per_million=(prices or {}).get("output_per_million"),
+            parent=budget,
+        )
         client = (
             client_factory(entry)
             if client_factory is not None
             else _make_client(
                 entry,
                 cache_dir=cache_dir,
-                budget=budget,
+                budget=job_budget,
                 prices=prices,
                 api_key=os.environ.get("ADAPTION_API_KEY"),
                 mock=mock,
@@ -270,7 +279,7 @@ def run_grid(
                     base_url=judge_config.get("base_url"),
                     api_key=os.environ.get("ADAPTION_API_KEY"),
                     cache_dir=judge_config.get("cache_dir") or (cache_dir / "judge"),
-                    budget=budget,
+                    budget=job_budget,
                 ),
                 judge_model=required,
                 generator_model=entry.get("model"),

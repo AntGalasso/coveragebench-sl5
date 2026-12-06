@@ -114,6 +114,7 @@ class BatchJudge:
             raise ValueError(
                 "judge model must differ from the generator model (knowledge.md §5.1)"
             )
+        self.prompt_name = prompt_name
         self.template = prompt_text if prompt_text is not None else load_prompt(prompt_name)
         self.prompt_hash = _sha(self.template)
         self.schema_version = schema_version
