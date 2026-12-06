@@ -2,761 +2,928 @@
   {
     "id": "V001",
     "category": "Running Unauthorized Code",
-    "title": "Exploit patched vulnerability in ML stack",
-    "asset": "Training cluster API",
+    "title": "Exploiting vulnerabilities for which a patch exists (attacking non-updated software)",
+    "asset": "Data centre servers and ML software stack",
     "prerequisites": [
-      "network reachability to cluster"
+      "Network reachability or local execution on unpatched host"
+    ],
+    "description": "Adversary exploits a known, publicly patched CVE on an unpatched system to execute unauthorized code.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: unpatched software in data centre infrastructure or ML stack.",
+    "page": 15,
+    "source_quote": "Exploiting vulnerabilities for which a patch exists (attacking non-updated software)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V002",
     "category": "Running Unauthorized Code",
-    "title": "Zero-day in container runtime",
-    "asset": "Kubernetes nodes",
+    "title": "Exploiting reported but not (fully) patched vulnerabilities",
+    "asset": "Network edge, hypervisors, and runtime libraries",
     "prerequisites": [
-      "foothold in adjacent tenant"
+      "Access to exposed vulnerable interface"
+    ],
+    "description": "Adversary exploits a disclosed vulnerability for which no complete patch is deployed yet.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: exposed interfaces running software with incomplete vendor patches.",
+    "page": 15,
+    "source_quote": "Exploiting reported but not (fully) patched vulnerabilities",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V003",
     "category": "Running Unauthorized Code",
-    "title": "Malicious job submission via scheduler",
-    "asset": "Job scheduler",
+    "title": "Finding and exploiting individual zero-days",
+    "asset": "Perimeter appliances, OS kernel, and container runtime",
     "prerequisites": [
-      "valid low-privilege account"
+      "Target-specific or ubiquitous zero-day exploit"
+    ],
+    "description": "Adversary discovers or purchases an undisclosed zero-day vulnerability to run unauthorized code.",
+    "capability": [
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: zero-day exploitation against frontier training or storage systems.",
+    "page": 15,
+    "source_quote": "Finding and exploiting individual zero-days",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V004",
     "category": "Running Unauthorized Code",
-    "title": "Remote code execution in monitoring agent",
-    "asset": "Monitoring host",
+    "title": "Direct access to zero-days at scale",
+    "asset": "Core compute, storage, and management planes",
     "prerequisites": [
-      "access to monitoring subnet"
+      "Pre-existing zero-day arsenal and exploitation infrastructure"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Highly resourced adversary deploys multiple stockpiled zero-days across several system layers.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: stockpiled multi-exploit campaigns by state-level adversaries.",
+    "page": 15,
+    "source_quote": "Direct access to zero-days at scale",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V005",
-    "category": "Running Unauthorized Code",
-    "title": "Unauthorized model-loading plugin",
-    "asset": "Model serving framework",
+    "category": "Compromising Existing Credentials",
+    "title": "Social engineering",
+    "asset": "Operator and engineer identity accounts",
     "prerequisites": [
-      "ability to install plugin"
+      "External communication channel to personnel"
+    ],
+    "description": "Adversary deceives authorized personnel into revealing credentials or executing malicious payloads.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: phishing or deception targeting operators with data centre access.",
+    "page": 15,
+    "source_quote": "Social engineering*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V006",
     "category": "Compromising Existing Credentials",
-    "title": "Phishing of engineer credentials",
-    "asset": "Developer workstation",
+    "title": "Password brute-forcing and cracking",
+    "asset": "Authentication endpoints and credential stores",
     "prerequisites": [
-      "email access to target"
+      "Reachable login interface or leaked password hashes"
+    ],
+    "description": "Adversary systematically guesses or cracks passwords to gain valid account access.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: automated guessing or offline cracking of authentication secrets.",
+    "page": 15,
+    "source_quote": "Password brute-forcing and cracking*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V007",
     "category": "Compromising Existing Credentials",
-    "title": "Password brute-force on VPN gateway",
-    "asset": "VPN gateway",
+    "title": "Exploitation of exposed credentials",
+    "asset": "CI/CD secrets, cloud IAM, and SSH/VPN credentials",
     "prerequisites": [
-      "network path to gateway"
+      "Leaked secrets in repositories, logs, or third-party breaches"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary uses accidentally exposed keys, tokens, or passwords to authenticate legitimately.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: reuse of leaked API keys, tokens, or credentials.",
+    "page": 15,
+    "source_quote": "Exploitation of exposed credentials",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V008",
     "category": "Compromising Existing Credentials",
-    "title": "Credential stuffing from leaked dump",
-    "asset": "Identity provider",
+    "title": "Expanding illegitimate access (e.g., escalating privileges)",
+    "asset": "Cluster orchestration, IAM roles, and admin bastions",
     "prerequisites": [
-      "leaked credential database"
+      "Initial low-privilege foothold inside network"
+    ],
+    "description": "Adversary pivots laterally and escalates privileges from an initial foothold to weight-access roles.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: lateral movement and privilege escalation toward weight storage.",
+    "page": 15,
+    "source_quote": "Expanding illegitimate access (e.g., escalating privileges)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V009",
-    "category": "Compromising Existing Credentials",
-    "title": "Session token theft via proxy",
-    "asset": "API gateway",
+    "category": "Undermining the Access Control System Itself",
+    "title": "Encryption/authentication vulnerabilities (in the access control system)",
+    "asset": "Key management system (KMS) and authentication protocols",
     "prerequisites": [
-      "man-in-the-middle position"
+      "Ability to interact with cryptographic handshake or ciphertext"
+    ],
+    "description": "Adversary breaks weak cryptographic primitives or protocol flaws protecting weight access.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: cryptographic flaws in KMS, HSM, or authentication protocols.",
+    "page": 15,
+    "source_quote": "Encryption/authentication vulnerabilities (in the access control system)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V010",
     "category": "Undermining the Access Control System Itself",
-    "title": "Backdoor in access-control library",
-    "asset": "Auth service",
+    "title": "Intentional backdoors in algorithms, protocols, or products (in the access control system)",
+    "asset": "Cryptographic modules, HSMs, and security appliances",
     "prerequisites": [
-      "supply of malicious library"
+      "Nation-state influence over standards or vendor firmware"
+    ],
+    "description": "Adversary leverages a covert backdoor embedded in cryptographic algorithms or security products.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: subverted cryptographic standards or security appliances.",
+    "page": 15,
+    "source_quote": "Intentional backdoors in algorithms, protocols, or products (in the access control system)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V011",
     "category": "Undermining the Access Control System Itself",
-    "title": "Encryption downgrade in key exchange",
-    "asset": "Key management service",
+    "title": "Code vulnerabilities (in the access control system)",
+    "asset": "IAM policy engine, bastion software, and enclave controller",
     "prerequisites": [
-      "network position"
+      "Access to access-control service interface"
+    ],
+    "description": "Adversary exploits a software bug in the access-control implementation to bypass authorization.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: implementation bugs in IAM, policy engines, or enclave gates.",
+    "page": 15,
+    "source_quote": "Code vulnerabilities (in the access control system)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V012",
     "category": "Undermining the Access Control System Itself",
-    "title": "Secret material extraction from memory",
-    "asset": "Secret store",
+    "title": "Access to secret material undermining a protocol",
+    "asset": "Master encryption keys, root certificates, and HSM key material",
     "prerequisites": [
-      "code execution on host"
+      "Memory dump, side-channel, or insider key extraction"
+    ],
+    "description": "Adversary obtains master keys or root secrets that invalidate protocol security guarantees.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: theft of root signing keys or master decryption keys.",
+    "page": 15,
+    "source_quote": "Access to secret material undermining a protocol",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V013",
-    "category": "Undermining the Access Control System Itself",
-    "title": "Authorization bypass in admin API",
-    "asset": "Admin console",
+    "category": "Bypassing Primary Security System Altogether",
+    "title": "Incorrect configuration or security policy implementation",
+    "asset": "Object storage ACLs, network segmentation, and IAM policies",
     "prerequisites": [
-      "valid standard user account"
+      "Misconfigured production or staging policy"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary exploits misconfigured permissions or firewall rules to reach model weights directly.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: misconfigured ACLs, firewall rules, or storage permissions.",
+    "page": 15,
+    "source_quote": "Incorrect configuration or security policy implementation",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V014",
     "category": "Bypassing Primary Security System Altogether",
-    "title": "Misconfigured storage bucket permissions",
-    "asset": "Weight storage",
+    "title": "Additional (less secure) copies of sensitive data",
+    "asset": "Backup storage, researcher workstations, and staging buckets",
     "prerequisites": [
-      "internet reachability"
+      "Existence of secondary weight replicas outside primary vault"
+    ],
+    "description": "Adversary steals model weights from less-protected backups, caches, or researcher copies.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: unmonitored checkpoints, backups, or developer copies of weights.",
+    "page": 15,
+    "source_quote": "Additional (less secure) copies of sensitive data",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V015",
     "category": "Bypassing Primary Security System Altogether",
-    "title": "Unmonitored secondary copy of weights",
-    "asset": "Backup repository",
+    "title": "Alternative (less secure) authentication or access schemes",
+    "asset": "Out-of-band management (BMC/IPMI) and emergency access paths",
     "prerequisites": [
-      "knowledge of backup location"
+      "Reachability to secondary or legacy management interface"
+    ],
+    "description": "Adversary bypasses primary hardened controls via weaker fallback or maintenance access paths.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: legacy admin paths, break-glass accounts, or debug interfaces.",
+    "page": 15,
+    "source_quote": "Alternative (less secure) authentication or access schemes",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 15",
+    "sl5_controls": []
   },
   {
     "id": "V016",
-    "category": "Bypassing Primary Security System Altogether",
-    "title": "Policy exception left enabled",
-    "asset": "Security policy engine",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Discovering existing vulnerabilities in the ML stack",
+    "asset": "PyTorch/JAX runtimes, model loaders, and GPU drivers",
     "prerequisites": [
-      "admin-equivalent config access"
+      "Ability to submit jobs, models, or inputs to ML stack"
+    ],
+    "description": "Adversary exploits security flaws in ML frameworks, serialization formats, or accelerator runtimes.",
+    "capability": [
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: vulnerabilities in ML frameworks, serialization, or GPU runtimes.",
+    "page": 16,
+    "source_quote": "Discovering existing vulnerabilities in the ML stack*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V017",
-    "category": "Bypassing Primary Security System Altogether",
-    "title": "Missing integrity check on weight load",
-    "asset": "Model loader",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Intentional ML supply chain compromise",
+    "asset": "Pretrained base models, training datasets, and ML dependencies",
     "prerequisites": [
-      "ability to replace file"
+      "Compromise of upstream ML artifact repository"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary compromises upstream ML libraries, base weights, or datasets to exfiltrate weights during training.",
+    "capability": [
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: poisoned pretrained checkpoints, datasets, or ML packages.",
+    "page": 16,
+    "source_quote": "Intentional ML supply chain compromise*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V018",
-    "category": "Nontrivial Access to Data or Networks",
-    "title": "Side-channel key recovery",
-    "asset": "Confidential computing enclave",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Prompt-triggered code execution",
+    "asset": "Inference harness, agent tool sandboxes, and evaluation pipelines",
     "prerequisites": [
-      "physical or co-resident access"
+      "Ability to supply prompts processed by model with tool/code access"
+    ],
+    "description": "Adversary crafts adversarial prompts that trigger arbitrary code execution in connected runtimes.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: prompt injection leading to sandbox escape or tool execution.",
+    "page": 16,
+    "source_quote": "Prompt-triggered code execution*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V019",
-    "category": "Nontrivial Access to Data or Networks",
-    "title": "Air-gapped network bridging via removable media",
-    "asset": "Air-gapped training net",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Model extraction",
+    "asset": "Inference API and logprob/output endpoints",
     "prerequisites": [
-      "physical presence in facility"
+      "High-volume query access to inference outputs"
+    ],
+    "description": "Adversary reconstructs functional equivalents or parameters of model weights via systematic API queries.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: reconstructing weight parameters via structured inference queries.",
+    "page": 16,
+    "source_quote": "Model extraction*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V020",
-    "category": "Nontrivial Access to Data or Networks",
-    "title": "Eavesdropping on internal fabric",
-    "asset": "Data centre network",
+    "category": "AI-Specific Attack Vectors",
+    "title": "Model distillation",
+    "asset": "Inference API outputs and synthetic completions",
     "prerequisites": [
-      "tap on internal link"
+      "Sustained query access to generate training trajectories"
+    ],
+    "description": "Adversary trains a surrogate model using outputs queried from the protected frontier model.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: training a student model from frontier model outputs.",
+    "page": 16,
+    "source_quote": "Model distillation*",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V021",
     "category": "Nontrivial Access to Data or Networks",
-    "title": "DNS tunneling for weight exfiltration",
-    "asset": "Egress filtering",
+    "title": "Digital access to air-gapped networks",
+    "asset": "Air-gapped training fabric and weight storage enclave",
     "prerequisites": [
-      "compromised internal host"
+      "Removable media, update pipeline, or covert physical/RF bridge"
+    ],
+    "description": "Adversary bridges an air-gapped network using tainted media, firmware, or covert signaling.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: bridging isolated training/weight networks via covert channels.",
+    "page": 16,
+    "source_quote": "Digital access to air-gapped networks",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V022",
-    "category": "Unauthorized Physical Access to Systems",
-    "title": "Direct access to server room",
-    "asset": "Weight servers",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "Side-channel attacks (including through leaked emanations; i.e., TEMPEST attacks)",
+    "asset": "GPU/TPU servers, cryptographic hardware, and facility perimeter",
     "prerequisites": [
-      "building access badge"
+      "Physical proximity for emanations or shared hardware execution"
+    ],
+    "description": "Adversary recovers cryptographic keys or weight data via electromagnetic, power, or timing side channels.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: electromagnetic, acoustic, power, or timing leakage of weights/keys.",
+    "page": 16,
+    "source_quote": "Side-channel attacks (including through leaked emanations; i.e., TEMPEST attacks)",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V023",
-    "category": "Unauthorized Physical Access to Systems",
-    "title": "Malicious device in e-waste stream",
-    "asset": "Decommissioned hardware",
+    "category": "Nontrivial Access to Data or Networks",
+    "title": "Eavesdropping and wiretaps",
+    "asset": "Dark fiber interconnects and internal network cabling",
     "prerequisites": [
-      "access to disposal chain"
+      "Physical access to network conduits or telecom infrastructure"
+    ],
+    "description": "Adversary taps network cables or optical links carrying weight shards or key material.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: interception of fiber links or inter-site data centre traffic.",
+    "page": 16,
+    "source_quote": "Eavesdropping and wiretaps",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V024",
     "category": "Unauthorized Physical Access to Systems",
-    "title": "Portable implant placed in rack",
-    "asset": "Network switch",
+    "title": "Direct physical access to sensitive systems",
+    "asset": "Server racks, NVMe storage arrays, and GPU nodes",
     "prerequisites": [
-      "brief physical access"
+      "Entry into data centre floor or cage"
+    ],
+    "description": "Adversary gains direct physical access to storage drives or servers holding model weights.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: unauthorized hands-on access to weight storage racks or servers.",
+    "page": 16,
+    "source_quote": "Direct physical access to sensitive systems",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V025",
     "category": "Unauthorized Physical Access to Systems",
-    "title": "Tailgating into secure zone",
-    "asset": "Secure corridor",
+    "title": "Malicious placement of portable devices",
+    "asset": "Operator workstations, KVM switches, and server USB/PCIe ports",
     "prerequisites": [
-      "social engineering of staff"
+      "Brief physical proximity or courier/visitor access"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary plants a rogue portable hardware implant to capture credentials or exfiltrate data.",
+    "capability": [
+      "OC1",
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: covert USB implants, hardware keyloggers, or rogue wireless taps.",
+    "page": 16,
+    "source_quote": "Malicious placement of portable devices",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V026",
-    "category": "Supply Chain Attacks",
-    "title": "Compromised third-party ML library",
-    "asset": "Build pipeline",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Physical access to devices in other locations",
+    "asset": "Engineer laptops, mobile devices, and hardware security tokens",
     "prerequisites": [
-      "dependency update channel"
+      "Device theft or covert access during travel or remote work"
+    ],
+    "description": "Adversary compromises operator devices outside the hardened facility to pivot into the data centre.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: compromise of employee laptops or hardware outside the data centre.",
+    "page": 16,
+    "source_quote": "Physical access to devices in other locations",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V027",
-    "category": "Supply Chain Attacks",
-    "title": "Malicious firmware in accelerator",
-    "asset": "GPU accelerator",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Evasion of physical access control systems",
+    "asset": "Facility perimeter, badge/biometric readers, and mantraps",
     "prerequisites": [
-      "vendor update mechanism"
+      "Cloned credentials, sensor spoofing, or guard evasion"
+    ],
+    "description": "Adversary defeats physical perimeter barriers and electronic access controls undetected.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: bypassing badge readers, biometrics, mantraps, or surveillance.",
+    "page": 16,
+    "source_quote": "Evasion of physical access control systems",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V028",
-    "category": "Supply Chain Attacks",
-    "title": "Vendor remote-access abuse",
-    "asset": "Vendor support channel",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Penetration of physical hardware security",
+    "asset": "HSMs, tamper-resistant enclosures, and accelerator packages",
     "prerequisites": [
-      "legitimate vendor credentials"
+      "Possession of hardware module and specialized lab equipment"
+    ],
+    "description": "Adversary physically decapsulates or probes tamper-resistant hardware to extract keys or weights.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: invasive extraction from tamper-evident HSMs or encrypted drives.",
+    "page": 16,
+    "source_quote": "Penetration of physical hardware security",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V029",
-    "category": "Supply Chain Attacks",
-    "title": "Tampered shipping of storage media",
-    "asset": "Media transport",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Armed break-in",
+    "asset": "Data centre facility and storage media",
     "prerequisites": [
-      "interception of shipment"
+      "Armed assault team"
     ],
-    "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary conducts a forcible armed raid to seize physical storage media containing weights.",
+    "capability": [
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": false,
+    "scope_reason": "Out of scope: overt kinetic assault outside technical data centre threat model.",
+    "page": 16,
+    "source_quote": "Armed break-in",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V030",
-    "category": "Human Intelligence",
-    "title": "Bribery of privileged employee",
-    "asset": "Privileged operator",
+    "category": "Unauthorized Physical Access to Systems",
+    "title": "Military takeover",
+    "asset": "Entire data centre facility and host territory",
     "prerequisites": [
-      "access to target employee"
+      "State military forces"
     ],
-    "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "State military forces seize control of the physical facility housing the AI infrastructure.",
+    "capability": [
+      "OC5"
+    ],
+    "in_scope": false,
+    "scope_reason": "Out of scope: sovereign military invasion outside facility security controls.",
+    "page": 16,
+    "source_quote": "Military takeover",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V031",
-    "category": "Human Intelligence",
-    "title": "Extortion of key custodian",
-    "asset": "Key custodian",
+    "category": "Supply Chain Attacks",
+    "title": "Services and equipment the organization uses",
+    "asset": "Compute servers, network switches, and facility support systems",
     "prerequisites": [
-      "leverage over individual"
+      "Interdiction or compromise of hardware/service vendor"
+    ],
+    "description": "Adversary compromises third-party hardware equipment or managed services used by the data centre.",
+    "capability": [
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: compromised servers, networking gear, cooling/power, or cloud services.",
+    "page": 16,
+    "source_quote": "Services and equipment the organization uses",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V032",
-    "category": "Human Intelligence",
-    "title": "Candidate placement in hiring pipeline",
-    "asset": "HR pipeline",
+    "category": "Supply Chain Attacks",
+    "title": "Code and infrastructure incorporated into the codebase",
+    "asset": "Software dependencies, container base images, and CI/CD tooling",
     "prerequisites": [
-      "recruitment influence"
+      "Compromise of upstream package or container registry"
     ],
-    "in_scope": false,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "description": "Adversary injects malicious code into third-party software libraries or infrastructure-as-code.",
+    "capability": [
+      "OC2",
+      "OC3",
+      "OC4",
+      "OC5"
+    ],
+    "in_scope": true,
+    "scope_reason": "In scope: malicious open-source packages, containers, or build tools.",
+    "page": 16,
+    "source_quote": "Code and infrastructure incorporated into the codebase",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V033",
-    "category": "Human Intelligence",
-    "title": "Organizational leverage via partner",
-    "asset": "Partner organization",
+    "category": "Supply Chain Attacks",
+    "title": "Vendors with access to information",
+    "asset": "Third-party maintenance portals, contractor accounts, and vendor VPNs",
     "prerequisites": [
-      "relationship with partner"
+      "Compromise of trusted vendor or contractor"
+    ],
+    "description": "Adversary pivots through external vendors or contractors holding authorized access to systems.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: contractors, maintenance vendors, or auditors with privileged access.",
+    "page": 16,
+    "source_quote": "Vendors with access to information",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 16",
+    "sl5_controls": []
   },
   {
     "id": "V034",
-    "category": "AI-Specific Attack Vectors",
-    "title": "Vulnerability in ML serialization format",
-    "asset": "Model deserializer",
+    "category": "Human Intelligence",
+    "title": "Bribes and cooperation",
+    "asset": "Privileged engineers, operators, and security guards",
     "prerequisites": [
-      "ability to supply model file"
+      "Financial incentive and covert communication with insider"
+    ],
+    "description": "Adversary bribes an insider to copy model weights or disable security controls.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: financial recruitment of insiders with access to weights or systems.",
+    "page": 17,
+    "source_quote": "Bribes and cooperation",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 17",
+    "sl5_controls": []
   },
   {
     "id": "V035",
-    "category": "AI-Specific Attack Vectors",
-    "title": "Compromised ML supply chain dataset",
-    "asset": "Training data pipeline",
+    "category": "Human Intelligence",
+    "title": "Extortion",
+    "asset": "Key custodians, administrators, and executives",
     "prerequisites": [
-      "data ingestion access"
+      "Compromising leverage or threat against personnel"
+    ],
+    "description": "Adversary coerces an authorized employee via blackmail or threats to assist in weight theft.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: coercion or blackmail of privileged data centre personnel.",
+    "page": 17,
+    "source_quote": "Extortion",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 17",
+    "sl5_controls": []
   },
   {
     "id": "V036",
-    "category": "AI-Specific Attack Vectors",
-    "title": "Prompt-triggered code execution",
-    "asset": "Inference service",
+    "category": "Human Intelligence",
+    "title": "Candidate placement",
+    "asset": "Engineering, SRE, and physical security hiring pipelines",
     "prerequisites": [
-      "prompt input channel"
+      "Long-term operative placement and background-check evasion"
+    ],
+    "description": "Adversary plants a covert operative as a hired employee or contractor inside the organization.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: infiltrating an operative through the organization's hiring pipeline.",
+    "page": 17,
+    "source_quote": "Candidate placement",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 17",
+    "sl5_controls": []
   },
   {
     "id": "V037",
-    "category": "AI-Specific Attack Vectors",
-    "title": "Model extraction via API queries",
-    "asset": "Public inference API",
+    "category": "Human Intelligence",
+    "title": "Organizational leverage attacks",
+    "asset": "Corporate governance, investors, and strategic partnerships",
     "prerequisites": [
-      "API access"
+      "Institutional or financial leverage over organization"
+    ],
+    "description": "Adversary uses corporate, investor, or institutional leverage to compel access to sensitive systems.",
+    "capability": [
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: exploiting investors, board ties, or legal/corporate partners.",
+    "page": 17,
+    "source_quote": "Organizational leverage attacks",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 17",
+    "sl5_controls": []
   },
   {
     "id": "V038",
-    "category": "AI-Specific Attack Vectors",
-    "title": "Model distillation from outputs",
-    "asset": "Public inference API",
+    "category": "Human Intelligence",
+    "title": "Organizationally approved access",
+    "asset": "Authorized researcher accounts, audit interfaces, and partner enclaves",
     "prerequisites": [
-      "large query budget"
+      "Legitimate organizational onboarding of adversary agent"
+    ],
+    "description": "Adversary obtains formal organizational approval for access and abuses it to exfiltrate weights.",
+    "capability": [
+      "OC3",
+      "OC4",
+      "OC5"
     ],
     "in_scope": true,
-    "description": null,
-    "page": null,
-    "capability": null,
-    "provenance": "unverified - awaiting data/source/rand_table5_1.txt (H1)",
-    "sl5_controls": [],
-    "source_quote": null,
-    "verified": false,
-    "in_scope_verified": false,
-    "status": "unverified_hypothesis",
-    "scope_reason": null
+    "scope_reason": "In scope: abuse of legitimate access granted to researchers, auditors, or partners.",
+    "page": 17,
+    "source_quote": "Organizationally approved access",
+    "verified": true,
+    "in_scope_verified": true,
+    "status": "verified",
+    "provenance": "RAND RRA2849-1 (2024), Table 5.1 & Table 5.2, report p. 17",
+    "sl5_controls": []
   }
 ]

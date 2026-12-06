@@ -1,11 +1,50 @@
 {
   "models": [
-    {"name": "mock-default", "provider": "mock", "model": "mock", "temperature": 0.0},
-    {"name": "adaption-deepseek-v4-flash", "provider": "adaption", "model": "deepseek-v4-flash", "temperature": 0.0, "base_url": "https://api.prod.adaptionlabs.ai/api/v1"},
-    {"name": "adaption-glm-5.3-flash", "provider": "adaption", "model": "glm-5.3-flash", "temperature": 0.0, "base_url": "https://api.prod.adaptionlabs.ai/api/v1"},
-    {"name": "openai-gpt-4o-mini", "provider": "openai", "model": "gpt-4o-mini", "temperature": 0.0},
-    {"name": "anthropic-claude-3-5-sonnet", "provider": "anthropic", "model": "claude-3-5-sonnet-latest", "temperature": 0.0},
-    {"name": "local-llama3", "provider": "local", "model": "llama3", "temperature": 0.0}
+    {
+      "name": "mock-default",
+      "provider": "mock",
+      "model": "mock",
+      "temperature": 0.0
+    },
+    {
+      "name": "adaption-deepseek-v4-flash",
+      "provider": "adaption",
+      "model": "deepseek-v4-flash",
+      "temperature": 0.0,
+      "base_url": "https://api.prod.adaptionlabs.ai/api/v1"
+    },
+    {
+      "name": "adaption-glm-5.3-flash",
+      "provider": "adaption",
+      "model": "glm-5.3-flash",
+      "temperature": 0.0,
+      "base_url": "https://api.prod.adaptionlabs.ai/api/v1"
+    },
+    {
+      "name": "openai-gpt-4o-mini",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.0
+    },
+    {
+      "name": "anthropic-claude-3-5-sonnet",
+      "provider": "anthropic",
+      "model": "claude-3-5-sonnet-latest",
+      "temperature": 0.0
+    },
+    {
+      "name": "local-llama3",
+      "provider": "local",
+      "model": "llama3",
+      "temperature": 0.0
+    },
+    {
+      "name": "adaption-gemma-4-31b-it",
+      "provider": "adaption",
+      "model": "gemma-4-31b-it",
+      "temperature": 0.0,
+      "base_url": "https://api.prod.adaptionlabs.ai/api/v1"
+    }
   ],
   "default": "mock-default"
 }
