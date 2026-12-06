@@ -22,7 +22,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | Step | Stato | Commit | Esito |
 |---|---|---|---|
 | 0 — verifica dello stato dichiarato | DONE | `e31f38c` + commit di questo aggiornamento | audit 23/0/3, pytest 206, GT 38/38 tracciabile; due divergenze dichiarate sotto |
-| 1 — test derivato, non indebolito | NEXT | — | due fixture: file reale → `True`, copia con un vettore non verificato → `False` |
+| 1 — test derivato, non indebolito | DONE | commit "Derive ground_truth_verified from the data" | due fixture: file reale → `True`, copia con un vettore non verificato → `False` |
 | 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED | — | richiede `ADAPTION_API_KEY` e budget approvato: sono chiamate reali al giudice |
 | 3 — stima budget e STOP per approvazione | OPEN | — | `scripts/estimate_budget.py` non ancora calibrato su `mve_run002` |
 | 4 — griglia pre-registrata | BLOCKED(H4) | — | richiede approvazione del tetto di spesa |

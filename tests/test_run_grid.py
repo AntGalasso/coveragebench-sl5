@@ -1,8 +1,12 @@
 """Grid runner: bounded concurrency, atomic checkpoint, resume, metadata."""
 
 import json
+from pathlib import Path
 
 from experiments.run_grid import load_completed, run_grid
+
+ROOT = Path(__file__).resolve().parents[1]
+REAL_GROUND_TRUTH = ROOT / "data" / "rand_vectors" / "rand_38.json"
 
 
 def _run(tmp_path, **kwargs):
@@ -15,6 +19,16 @@ def _run(tmp_path, **kwargs):
     )
     defaults.update(kwargs)
     return run_grid(**defaults)
+
+
+def _config_pointing_at(tmp_path, ground_truth_path):
+    """A real config with only the ground-truth path swapped."""
+    config = json.loads((ROOT / "configs" / "experiment.yaml").read_text(encoding="utf-8"))
+    config["ground_truth_path"] = str(ground_truth_path)
+    config["models"] = ["mock-default"]
+    path = tmp_path / "config_unverified.json"
+    path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+    return path
 
 
 def test_grid_runs_conditions_and_writes_checkpoint(tmp_path):
@@ -38,10 +52,34 @@ def test_every_record_carries_traceability_metadata(tmp_path):
     assert record["prompt_hash"]
     assert record["provider"] == "mock"
     assert record["mock"] is True
-    assert isinstance(record["ground_truth_verified"], bool)
+    # Derived from the data, never asserted as a constant: the tracked ground
+    # truth is verified, so a record measured against it must say so.
+    assert record["ground_truth_verified"] is True
     assert isinstance(record["token_usage"], dict)
     assert record["stages"] == ["generate"]
     assert record["judge_used"] is True
+
+
+def test_ground_truth_verified_is_derived_from_the_data(tmp_path):
+    """One unverified vector must flip the flag in the manifest and the record.
+
+    This is the other half of the pair: the same code path that reports True on
+    the real file must report False when the data says so. A hard-coded flag
+    passes one fixture and fails the other.
+    """
+    ground_truth = json.loads(REAL_GROUND_TRUTH.read_text(encoding="utf-8"))
+    ground_truth[0]["verified"] = False
+    copy_path = tmp_path / "rand_38_one_unverified.json"
+    copy_path.write_text(json.dumps(ground_truth, indent=2), encoding="utf-8")
+
+    manifest = _run(
+        tmp_path,
+        conditions=["C0"],
+        config_path=_config_pointing_at(tmp_path, copy_path),
+    )
+
+    assert manifest["ground_truth_verified"] is False
+    assert manifest["results"][0]["ground_truth_verified"] is False
 
 
 def test_resume_skips_completed_jobs(tmp_path):
