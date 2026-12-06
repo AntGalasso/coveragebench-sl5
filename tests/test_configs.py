@@ -100,7 +100,7 @@ def test_experiment_paths_exist():
 
 def test_models_providers_valid():
     data = _load_json(MODELS_PATH)
-    allowed = {"mock", "openai", "anthropic", "local"}
+    allowed = {"mock", "openai", "anthropic", "local", "adaption"}
     for m in data["models"]:
         assert m["provider"] in allowed
 

@@ -28,7 +28,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | T0-M | Judge LLM a batch, rimozione match per id/Jaccard, baseline embedding, 40 match CSV, Cohen's kappa | OPEN | `prompts/judge_v1.txt`; `src/evaluation/judge.py` |
 | T0-VALIDITY | Controlli ORACLE / NULL / DUP / SHUFFLE / STRICTNESS / MEMORIZATION | OPEN | `tests/validity/` |
 | T0-PREC | Campione manuale di validità (≥60 minacce stratificate) + IC | OPEN | `results/adjudication_sample.csv` |
-| T1-CLIENT | llm_client: usage/costo, retry+backoff, timeout 120 s, cache su disco, raw salvati, parse_failed | OPEN | `src/models/llm_client.py`; `configs/prices.yaml` |
+| T1-CLIENT | llm_client: usage/costo, retry+backoff, timeout 120 s, cache atomica, budget guard, riparazione JSON | DONE | `src/models/llm_client.py`; `tests/test_llm_client.py`; `configs/models.yaml` |
 | T1-RUNNER | Runner a griglia da config, resume, manifest, `BUDGET_TOKENS`, `scripts/estimate_budget.py` | OPEN | `scripts/estimate_budget.py`; `experiments/run_grid.py` |
 | T1-PROV | Ogni risultato porta `provider`, `model`, `mock`, `ground_truth_verified` | OPEN | `experiments/common.py` |
 | T2-PROMPTS | Prompt C0–C8 realmente distinti, uno per condizione, + test di distinzione | OPEN | `prompts/` |
