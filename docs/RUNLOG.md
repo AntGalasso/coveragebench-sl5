@@ -58,4 +58,5 @@ Registro cronologico di ogni chiamata a pagamento e di ogni decisione sperimenta
 ## Incidenti
 (es. dati fabbricati intercettati dall'audit, bug nel matcher, risultati scartati: data, descrizione, correzione, commit)
 - 2026-12-05: l'agente builder aveva scritto in `rand_38.json` pagine, provenance e capability costanti (`page: 42`, `[OC1,OC2]`) e descrizioni a template, passando i test. Intercettato da `tools/audit.py`; dati azzerati a `null` con `verified: false` (commit `d9876e6`).
+- 2026-12-06: `tools/smoke_adaption.py` conteneva una tabella di prezzi non verificata; sostituita da `--prices` opzionale, con costo `null` quando i prezzi non sono forniti.
 - 2026-12-06: `exact_match` confrontava ancora gli id: 38 minacce spazzatura con id V001–V038 davano recall 1.0. Risolto nel commit `d1a20ce`: matching solo tramite giudice, check HARD `id-leak` nell'audit, test negativo in `tests/test_matching.py`. Rimosso anche il campo residuo `capability_level` da `rand_38.json` (nessuna fonte, non nello schema v5).

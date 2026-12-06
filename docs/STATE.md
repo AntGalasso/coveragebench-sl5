@@ -32,6 +32,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | T1-RUNNER | Runner a griglia da config, resume, manifest, `BUDGET_TOKENS`, `scripts/estimate_budget.py` | OPEN | `scripts/estimate_budget.py`; `experiments/run_grid.py` |
 | T1-PROV | Ogni risultato porta `provider`, `model`, `mock`, `ground_truth_verified` | OPEN | `experiments/common.py` |
 | T2-PROMPTS | Prompt C0–C8 realmente distinti, uno per condizione, + test di distinzione | OPEN | `prompts/` |
+| T1-SMOKE | Smoke Adaption: parser tollerante, p50/p95, token reali, costo solo da file prezzi, budget, redazione chiave, server locale nei test | DONE | `tools/smoke_adaption.py`; `tests/test_smoke_adaption.py` |
 | T3-RUNS | Griglia P0–P7 (richiede chiavi e budget approvati) | BLOCKED(H3) | — |
 | T4-PREREG | `docs/PREREG.md` con H1–H3, metriche primarie, regole di decisione, prima di ogni run a pagamento | DONE | `docs/PREREG.md`; `docs/RUNLOG.md` |
 | T5-REPORT | `results/REPORT.md` con registro claim → file → hash, e test che verifica i numeri del paper | OPEN | `results/REPORT.md`; `tests/test_claims_register.py` |
