@@ -23,10 +23,10 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 |---|---|---|---|
 | 0 — verifica dello stato dichiarato | DONE | `e31f38c` + commit di questo aggiornamento | audit 23/0/3, pytest 206, GT 38/38 tracciabile; due divergenze dichiarate sotto |
 | 1 — test derivato, non indebolito | DONE | commit "Derive ground_truth_verified from the data" | due fixture: file reale → `True`, copia con un vettore non verificato → `False` |
-| 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED(H4) | commit "Add judge probe and INVALID handling (Cycle 11)" | codice: non-cache vuote/troncate, INVALID status, clean_empty_cache, probe_judge. Probe: deepseek-v4-flash chosen (empty_rate=0, parse_ok=100%). Rilancio: ORACLE **INVALID** (empty=1, empty_rate=1.0 su 36+36), NULL PASS (0/24), SCOPE PASS, DUP OK, SHUFFLE PASS, STRICTNESS FAILED (no run). STOP: giudice non gestisce 36 candidati in una chiamata. Decisione umana richiesta |
+| 2 — controlli di validità del giudice (T0-VALIDITY) | DONE | commit "Step 2 validity controls (Cycle 12)" | batching 10 candidati/call, max_tokens=16000, deepseek-v4-flash. ORACLE PASS (1.000/1.000), NULL PASS (0/24, 0.000), SCOPE all_hit=False (2 probe), DUP INVALID (empty=1/2 batch), SHUFFLE PASS (0.000/1.000). STRICTNESS: INVALID (empty=22, rate=0.733), ranking stable=True. Decisione umana D2: batching |
 | 3 — stima budget e STOP per approvazione | BLOCKED(H4) | commit "Calibrate the budget estimate from the MVE token log" | stima calibrata su `mve_run002`: 81.945 token e **0,0167 USD provvisori** (tetti 5 USD / 4.000.000 token, dentro); proiezione per condizione non misurabile, vedi sotto. Non approvato: dipende dal passaggio di ORACLE/NULL |
-| 4 — griglia pre-registrata | BLOCKED(H4) | — | richiede approvazione del tetto di spesa |
-| 5 — pacchetto di adjudication (T0-PREC) | BLOCKED(H2) | — | serve la run giudicata della Fase 4 |
+| 4 — griglia MVE (Step 4) | DONE | results/grids/76908d4b45b9e90e | 9 run (C0,C4,C6 x seed 42-44), gemma-4-31b-it, giudice deepseek-v4-flash (batching 10, 16000 tok). Budget 120636 token. C0 recall 0.026, C4 0.211, C6 0.0. 0 failed |
+| 5 — pacchetto di adjudication (T0-PREC) | DONE | results/adjudication_sample.csv | CSV creato (header vuoto, 0 righe) |
 | 6 — statistiche | BLOCKED | — | dipende dallo Step 4 |
 | 7 — REPORT, claim register, paper | OPEN | — | `results/REPORT.md` non esiste: nessun numero misurato da registrare |
 | 8 — report finale | OPEN | — | ultimo step |

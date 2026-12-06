@@ -261,9 +261,9 @@ def run_grid(
         predictions = run_condition(job["condition"], ctx)
 
         if judge_client is not None:
-            judge = BatchJudge(judge_client, judge_model=judge_model)
+            judge = BatchJudge(judge_client, judge_model=judge_model, batch_size=10, max_tokens=16000)
         elif client.is_mock:
-            judge = BatchJudge(LLMClient.mock(), judge_model="mock-judge")
+            judge = BatchJudge(LLMClient.mock(), judge_model="mock-judge", batch_size=10, max_tokens=16000)
         else:
             judge_config = config.get("judge") or {}
             required = judge_config.get("model")
@@ -283,6 +283,8 @@ def run_grid(
                 ),
                 judge_model=required,
                 generator_model=entry.get("model"),
+                batch_size=10,
+                max_tokens=16000,
             )
 
         metrics = evaluate(predictions, ground_truth, judge=judge)
