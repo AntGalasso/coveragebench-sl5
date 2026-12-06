@@ -156,6 +156,7 @@ def build_clients(args: Any, prices: Dict[str, Any], cap_usd: float, cap_tokens:
         cache_dir=cache_root / "verdicts",
         prompt_name=args.judge_prompt,
         max_tokens=args.judge_max_tokens,
+        batch_size=getattr(args, "judge_batch_size", 10) or 10,
     )
     return {"generator": generator, "judge": judge, "budget": total}
 
@@ -233,6 +234,7 @@ def run_control(name: str, args: Any, ctx: Dict[str, Any], ground_truth: Sequenc
             generator_model=args.generator_model,
             cache_dir=_ROOT / "cache" / "validity" / "verdicts",
             prompt_name="judge_v1_strict",
+            batch_size=getattr(args, "judge_batch_size", 10) or 10,
         )
         lenient = BatchJudge(
             ctx["judge"].client,
@@ -240,6 +242,7 @@ def run_control(name: str, args: Any, ctx: Dict[str, Any], ground_truth: Sequenc
             generator_model=args.generator_model,
             cache_dir=_ROOT / "cache" / "validity" / "verdicts",
             prompt_name="judge_v1_lenient",
+            batch_size=getattr(args, "judge_batch_size", 10) or 10,
         )
         result = V.strictness_measurement(runs, strict, lenient, truth)
         result["source_runs"] = str(args.runs)
@@ -304,6 +307,7 @@ def main(argv: Any = None) -> int:
     parser.add_argument("--judge-model", default=None)
     parser.add_argument("--judge-prompt", default="judge_v1")
     parser.add_argument("--judge-max-tokens", type=int, default=4096)
+    parser.add_argument("--judge-batch-size", type=int, default=10)
     parser.add_argument("--base-url", default="https://api.prod.adaptionlabs.ai/api/v1")
     parser.add_argument("--price-file", default=str(_ROOT / "configs" / "prices.yaml"))
     parser.add_argument("--max-usd", type=float, default=None)

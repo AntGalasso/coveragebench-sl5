@@ -169,3 +169,34 @@ vuote (`content_chars=0`, `completion_tokens=max_tokens`) su batch da 72 item
 **Rilancio (punto 4):** tutti i controlli con la configurazione scelta. Se ORACLE >= 0.85
   e NULL <= 0.10: ricalcolo stima con dati reali; se <= 5 USD e <= BUDGET_TOKENS,
   eseguo Step 4 senza fermarmi. Altrimenti STOP.
+
+### D2 — Judge batching (2026-12-06, Cycle 12)
+
+**Motivo:** ORACLE INVALID (empty=1, empty_rate=1.0 su 36+36 con max_tokens=16000).
+Il giudice non riesce a gestire 36 candidati + 36 GT in una singola chiamata.
+Decisione umana: opzione 1 — batching da 10 candidati per chiamata, max_tokens=16000,
+`deepseek-v4-flash` (configurazione validata dalla probe). NON alzare max_tokens oltre 16000.
+
+**Configurazione:**
+- Giudice: `deepseek-v4-flash`, temperatura 0.
+- `max_tokens`: 16000 (invariato).
+- Batch: 10 candidati per chiamata. ORACLE: 4 chiamate (36 candidati), NULL: 3 chiamate
+  (24 candidati), SCOPE: 1 chiamata (2 candidati), DUP: 3 chiamate (30 candidati),
+  SHUFFLE: 4 chiamate (36 candidati). Ogni chiamata ha tutti i 36 GT.
+- Il principio "una chiamata per tutti i candidati" (PREREG §5, knowledge.md §5.1)
+  e' superato: il batch interno (10 candidati) e' la nuova unita'.
+
+**STRICTNESS:** spostata dopo la griglia come analisi di sensibilita', NON e' un gate.
+Richiede run complete; non blocca lo Step 4.
+
+**Limite tentativi:** al massimo UNA alternativa (`glm-5.2`, batch 10) se ORACLE < 0.85;
+poi STOP e il fallimento si riporta. Nessuna ulteriore iterazione.
+
+**Codice:**
+- `BatchJudge`: parametro `batch_size` (default 0 = nessun batching, backward compat).
+  Se > 0, `__call__` fa ceil(N/bs) chiamate, ciascuna con bs candidati + tutti i GT.
+  I verdicts sono uniti con offset degli indici candidato. La cache key resta globale
+  (candidate_hash, gt_hash, judge_model, prompt_hash, schema_version); si cachea solo
+  se nessun batch ha avuto empty/parse failure.
+- `tools/validity_controls.py`: arg `--judge-batch-size` (default 10), passato al judge.
+- Test: `tests/test_judge_batching.py` (batching, offset, cache, empty handling).

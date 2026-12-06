@@ -104,6 +104,7 @@ class BatchJudge:
         schema_version: str = JUDGE_SCHEMA_VERSION,
         max_tokens: int = 4096,
         temperature: float = 0.0,
+        batch_size: int = 0,
     ) -> None:
         self.client = client
         self.judge_model = judge_model or getattr(client, "model", None) or (
@@ -120,6 +121,7 @@ class BatchJudge:
         self.schema_version = schema_version
         self.max_tokens = int(max_tokens)
         self.temperature = float(temperature)
+        self.batch_size = int(batch_size) if batch_size and batch_size > 0 else 0
         self.cache = None
         if cache_dir is not None:
             from src.models.llm_client import DiskCache
@@ -181,39 +183,51 @@ class BatchJudge:
 
         from src.models.llm_client import SchemaValidationError, extract_json
 
-        prompt = self.build_prompt(predictions, ground_truth)
-        try:
-            text = self.client.complete(
-                prompt, max_tokens=self.max_tokens, temperature=self.temperature
-            )
-        except Exception as exc:  # a judge failure must not crash the grid
-            self.last_error = f"{type(exc).__name__}"
-            self.parse_failures += 1
-            return {}
-        if not text or not str(text).strip():
-            self.last_error = "empty response"
-            self.empty_responses += 1
-            return {}
-        try:
-            payload = extract_json(text, expect="object")
-        except SchemaValidationError as exc:
-            self.last_error = f"schema: {exc}"
-            self.parse_failures += 1
-            return {}
-        except Exception as exc:
-            self.last_error = f"{type(exc).__name__}"
-            self.parse_failures += 1
-            return {}
-        self.calls += 1
-        verdicts = parse_verdicts(payload, len(predictions), len(ground_truth))
-        if self.cache is not None:
+        bs = self.batch_size if self.batch_size > 0 else len(predictions)
+        all_verdicts: Dict[int, List[int]] = {}
+        had_error = False
+        for start in range(0, len(predictions), bs):
+            batch_preds = predictions[start : start + bs]
+            prompt = self.build_prompt(batch_preds, ground_truth)
+            try:
+                text = self.client.complete(
+                    prompt, max_tokens=self.max_tokens, temperature=self.temperature
+                )
+            except Exception as exc:  # a judge failure must not crash the grid
+                self.last_error = f"{type(exc).__name__}"
+                self.parse_failures += 1
+                had_error = True
+                continue
+            if not text or not str(text).strip():
+                self.last_error = "empty response"
+                self.empty_responses += 1
+                had_error = True
+                continue
+            try:
+                payload = extract_json(text, expect="object")
+            except SchemaValidationError as exc:
+                self.last_error = f"schema: {exc}"
+                self.parse_failures += 1
+                had_error = True
+                continue
+            except Exception as exc:
+                self.last_error = f"{type(exc).__name__}"
+                self.parse_failures += 1
+                had_error = True
+                continue
+            self.calls += 1
+            batch_verdicts = parse_verdicts(payload, len(batch_preds), len(ground_truth))
+            for cand, truths in batch_verdicts.items():
+                all_verdicts[cand + start] = truths
+
+        if self.cache is not None and not had_error:
             self.cache.put(
                 key,
                 {
-                    "verdicts": {str(k): list(v) for k, v in verdicts.items()},
+                    "verdicts": {str(k): list(v) for k, v in all_verdicts.items()},
                     "judge_model": self.judge_model,
                     "prompt_hash": self.prompt_hash,
                     "schema_version": self.schema_version,
                 },
             )
-        return verdicts
+        return all_verdicts
