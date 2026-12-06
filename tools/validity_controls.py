@@ -121,14 +121,17 @@ def _default_runs_path() -> Optional[Path]:
     return candidates[-1] if candidates else None
 
 
+def _price_kwargs(d):
+    return {(f'price_{k}' if k in ('input_per_million', 'output_per_million') else k): v for k, v in d.items()}
+
 def build_clients(args: Any, prices: Dict[str, Any], cap_usd: float, cap_tokens: Optional[int]) -> Dict[str, Any]:
     generator_price = require_price(prices, args.generator_model)
     judge_price = require_price(prices, args.judge_model)
     # One hard cap across both models: the children convert tokens to USD with
     # their own prices and the parent enforces the approved ceiling on the sum.
     total = BudgetGuard(max_usd=cap_usd, max_tokens=cap_tokens, cost_known=True)
-    generator_budget = BudgetGuard(parent=total, max_usd=cap_usd, max_tokens=cap_tokens, **generator_price)
-    judge_budget = BudgetGuard(parent=total, max_usd=cap_usd, max_tokens=cap_tokens, **judge_price)
+    generator_budget = BudgetGuard(parent=total, max_usd=cap_usd, max_tokens=cap_tokens, **_price_kwargs(generator_price))
+    judge_budget = BudgetGuard(parent=total, max_usd=cap_usd, max_tokens=cap_tokens, **_price_kwargs(judge_price))
     cache_root = _ROOT / "cache" / "validity"
     generator = LLMClient(
         provider="adaption",
