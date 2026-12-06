@@ -1,4 +1,4 @@
-"""Ablation experiment runner for CoverageBench-SL5."""
+"""Ablation experiment runner: each variant is a registry condition."""
 
 from __future__ import annotations
 
@@ -13,41 +13,36 @@ import argparse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from src.core.dedup import deduplicate
-from src.models.critic import ThreatCritic
-from src.models.generator import ThreatGenerator
-from src.models.control_mapper import ControlMapper
-from src.models.verifier import ThreatVerifier
-
 try:
     from .common import (
         DEFAULT_OUTPUT_DIR,
-        evaluate,
         load_ground_truth,
         load_system_description,
         make_client,
         plot_category_recall,
         plot_coverage_curve,
         plot_precision_recall,
+        run_condition_variant,
         save_csv,
         save_json,
     )
 except ImportError:
     from common import (
         DEFAULT_OUTPUT_DIR,
-        evaluate,
         load_ground_truth,
         load_system_description,
         make_client,
         plot_category_recall,
         plot_coverage_curve,
         plot_precision_recall,
+        run_condition_variant,
         save_csv,
         save_json,
     )
 
 SUMMARY_FIELDS = [
     "method",
+    "condition",
     "total_pred",
     "unique_pred",
     "matched",
@@ -60,31 +55,6 @@ SUMMARY_FIELDS = [
 ]
 
 
-def _run_variant(
-    name: str,
-    generator: ThreatGenerator,
-    critic: ThreatCritic,
-    ground_truth: List[Dict[str, Any]],
-    system_description: str,
-    dedup_threshold: float,
-    judge: Any = None,
-    full: bool = False,
-    critic_enabled: bool = False,
-    dedup_enabled: bool = False,
-) -> Dict[str, Any]:
-    predictions = generator.generate(strategy="single-pass")
-    if critic_enabled:
-        predictions = critic.revise(predictions, system_description=system_description, attacker_profile="nation-state")
-    if dedup_enabled:
-        predictions, _ = deduplicate(predictions, threshold=dedup_threshold)
-    if full:
-        predictions = ControlMapper().map_all(predictions)
-        verified = ThreatVerifier().verify_all(predictions)
-        predictions = verified.get("valid", predictions)
-    metrics = evaluate(predictions, ground_truth, judge=judge)
-    return {"method": name, "predictions": predictions, "metrics": metrics}
-
-
 def run_ablation(
     provider: str = "mock",
     seed: int = 42,
@@ -95,83 +65,37 @@ def run_ablation(
     base_url: Optional[str] = None,
     dedup_thresholds: Optional[List[float]] = None,
     judge: Any = None,
+    config_path: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     client = make_client(provider=provider, seed=seed, model=model, api_key=api_key, base_url=base_url, **kwargs)
     ground_truth = load_ground_truth()
     system_description = load_system_description()
 
-    if not dedup_thresholds:
-        dedup_thresholds = [0.8]
-
-    generator = ThreatGenerator(client, system_description=system_description, attacker_profile="nation-state", temperature=0.0)
-    critic = ThreatCritic(client)
-
+    thresholds = list(dedup_thresholds) if dedup_thresholds else [0.8]
+    multi = len(thresholds) > 1
     results: List[Dict[str, Any]] = []
 
-    # gen_only
-    results.append(
-        _run_variant(
-            "gen_only",
-            generator,
-            critic,
-            ground_truth,
-            system_description,
-            dedup_thresholds[0],
-            judge=judge,
-            full=False,
-            critic_enabled=False,
-            dedup_enabled=False,
+    def add(name: str, condition: str, dedup_threshold: float) -> None:
+        results.append(
+            run_condition_variant(
+                name,
+                condition,
+                client,
+                ground_truth,
+                system_description,
+                dedup_threshold=dedup_threshold,
+                judge=judge,
+                config_path=config_path,
+            )
         )
-    )
 
-    # gen_critic
-    results.append(
-        _run_variant(
-            "gen_critic",
-            generator,
-            critic,
-            ground_truth,
-            system_description,
-            dedup_thresholds[0],
-            judge=judge,
-            full=False,
-            critic_enabled=True,
-            dedup_enabled=False,
-        )
-    )
-
-    multi = len(dedup_thresholds) > 1
-    for dt in dedup_thresholds:
+    add("gen_only", "C0", thresholds[0])
+    add("gen_critic", "C2", thresholds[0])
+    for dt in thresholds:
         suffix = f"@{dt:g}" if multi else ""
-        results.append(
-            _run_variant(
-                f"gen_critic_dedup{suffix}",
-                generator,
-                critic,
-                ground_truth,
-                system_description,
-                dt,
-                judge=judge,
-                full=False,
-                critic_enabled=True,
-                dedup_enabled=True,
-            )
-        )
-        results.append(
-            _run_variant(
-                f"full_pipeline{suffix}",
-                generator,
-                critic,
-                ground_truth,
-                system_description,
-                dt,
-                judge=judge,
-                full=True,
-                critic_enabled=True,
-                dedup_enabled=True,
-            )
-        )
+        add(f"gen_critic_dedup{suffix}", "C7", dt)
+        add(f"full_pipeline{suffix}", "C6", dt)
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -184,6 +108,7 @@ def run_ablation(
         rows.append(
             {
                 "method": result["method"],
+                "condition": result["condition"],
                 "total_pred": metrics.get("total_pred", 0),
                 "unique_pred": metrics.get("unique_pred", 0),
                 "matched": metrics.get("matched", 0),
@@ -207,7 +132,7 @@ def run_ablation(
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run ablation studies.")
-    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local"], default="mock")
+    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local", "adaption"], default="mock")
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))

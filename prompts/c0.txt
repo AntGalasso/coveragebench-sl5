@@ -1,0 +1,18 @@
+Condition C0 - single pass.
+
+You are a threat-modelling analyst. Read the system description below and
+produce a single flat list of atomic threats against it, as a JSON array. Do
+not decompose, do not critique, do not deduplicate: one pass only.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one sentence", "category": "short label",
+ "asset": "what is attacked", "prerequisites": ["what the attacker needs"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array.

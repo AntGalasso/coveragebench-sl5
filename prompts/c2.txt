@@ -1,0 +1,19 @@
+Condition C2 - decomposition plus adversarial review.
+
+Step 1: decompose the system into assets.
+Step 2: list atomic threats per asset.
+Step 3: review your own list adversarially and remove threats that are not
+grounded in the description. Keep the surviving threats only.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one sentence", "category": "asset-oriented label",
+ "asset": "the asset", "prerequisites": ["what the attacker needs"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of surviving threats.

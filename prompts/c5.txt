@@ -1,0 +1,18 @@
+Condition C5 - decomposition, attack tree and critic, no deduplication.
+
+Decompose the system into assets, build an attack tree per asset, and review
+the leaves critically. Keep every reviewed leaf, including near-duplicates:
+this condition isolates the effect of deduplication by leaving it out.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "single attack step", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of reviewed leaves.

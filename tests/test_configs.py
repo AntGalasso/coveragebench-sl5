@@ -77,15 +77,25 @@ def test_attacker_profiles_schema():
 
 
 def test_experiment_schema():
+    """experiment.yaml is the single source for the grid axes (T2-PROMPTS / T1-RUNNER)."""
     data = _load_json(EXPERIMENT_PATH)
-    for key in ("seed", "threshold", "dedup_threshold", "dedup_thresholds",
-                "ground_truth_path", "system_description_path", "output_dir"):
-        assert key in data
+    for key in (
+        "seed", "seeds", "conditions", "models", "systems", "attacker_profile",
+        "dedup_threshold", "dedup_thresholds", "ground_truth_path",
+        "system_description_path", "output_dir", "judge",
+    ):
+        assert key in data, key
     assert isinstance(data["seed"], int)
-    assert isinstance(data["threshold"], (int, float)) and 0 <= data["threshold"] <= 1
+    assert isinstance(data["seeds"], list) and data["seeds"]
+    assert all(isinstance(x, int) for x in data["seeds"])
+    assert isinstance(data["conditions"], list) and data["conditions"]
+    assert all(c in {f"C{i}" for i in range(9)} for c in data["conditions"])
+    assert isinstance(data["models"], list) and data["models"]
+    assert isinstance(data["systems"], list) and data["systems"]
     assert isinstance(data["dedup_threshold"], (int, float)) and 0 <= data["dedup_threshold"] <= 1
     assert isinstance(data["dedup_thresholds"], list) and data["dedup_thresholds"]
     assert all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in data["dedup_thresholds"])
+    assert isinstance(data["judge"], dict) and "prompt" in data["judge"]
     for key in ("ground_truth_path", "system_description_path", "output_dir"):
         assert isinstance(data[key], str) and data[key]
 

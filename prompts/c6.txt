@@ -1,0 +1,19 @@
+Condition C6 - full pipeline generation step.
+
+Decompose the system into assets, build an attack tree per asset, and emit one
+atomic leaf per attack step. Each record must describe exactly one action an
+adversary takes; if a step contains "and", split it into separate records.
+Do not repeat a step with different wording: the dedup stage runs afterwards.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one atomic action", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of atomic leaves.

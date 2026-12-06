@@ -19,7 +19,10 @@ from src.models.generator import ThreatGenerator
 try:
     from .common import (
         DEFAULT_OUTPUT_DIR,
+        build_metadata,
+        client_usage,
         evaluate,
+        ground_truth_verified,
         load_ground_truth,
         load_system_description,
         make_client,
@@ -32,7 +35,10 @@ try:
 except ImportError:
     from common import (
         DEFAULT_OUTPUT_DIR,
+        build_metadata,
+        client_usage,
         evaluate,
+        ground_truth_verified,
         load_ground_truth,
         load_system_description,
         make_client,
@@ -88,7 +94,14 @@ def run_baselines(
             except Exception:
                 pass
         metrics = evaluate(predictions, ground_truth, judge=judge)
-        results.append({"method": method, "predictions": predictions, "metrics": metrics})
+        metadata = build_metadata(
+            provider=getattr(client, "provider", "mock"),
+            model=getattr(client, "model", None),
+            mock=bool(getattr(client, "is_mock", False)),
+            usage=client_usage(client),
+            ground_truth_is_verified=ground_truth_verified(ground_truth),
+        )
+        results.append({"method": method, "predictions": predictions, "metrics": metrics, **metadata})
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

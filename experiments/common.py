@@ -10,7 +10,10 @@ if str(_ROOT) not in sys.path:
 
 
 import csv
+import hashlib
 import json
+import os
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -35,6 +38,118 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = ROOT / "results"
 DEFAULT_DATA_PATH = ROOT / "data" / "rand_vectors" / "rand_38.json"
 DEFAULT_SYSTEM_DESCRIPTION_PATH = ROOT / "data" / "system_description" / "notional_dc.md"
+
+
+SCHEMA_VERSION = "result-v1"
+
+
+def file_hash(path: Any) -> Optional[str]:
+    if path is None:
+        return None
+    p = Path(path)
+    if not p.is_absolute() and not p.exists():
+        cand = ROOT / p
+        if cand.exists():
+            p = cand
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def git_sha() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return "unknown"
+
+
+def load_config(path: Any = None) -> Dict[str, Any]:
+    p = Path(path) if path is not None else ROOT / "configs" / "experiment.yaml"
+    if not p.is_absolute() and not p.exists():
+        cand = ROOT / p
+        if cand.exists():
+            p = cand
+    text = p.read_text(encoding="utf-8")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        try:
+            import yaml  # type: ignore
+        except ImportError as exc:  # pragma: no cover - PyYAML optional
+            raise ValueError(f"config is not JSON and PyYAML is unavailable: {p}") from exc
+        data = yaml.safe_load(text)
+    if not isinstance(data, dict):
+        raise ValueError(f"config must be a mapping: {p}")
+    return data
+
+
+def ground_truth_verified(records: List[Dict[str, Any]]) -> bool:
+    return bool(records) and all(rec.get("verified") is True for rec in records)
+
+
+def client_usage(client: Any) -> Dict[str, Any]:
+    """Token/cost accounting for one run, from the budget guard when present."""
+    budget = getattr(client, "budget", None)
+    if budget is not None and hasattr(budget, "snapshot"):
+        snap = budget.snapshot()
+        return {
+            "prompt_tokens": snap.get("prompt_tokens"),
+            "completion_tokens": snap.get("completion_tokens"),
+            "total_tokens": snap.get("total_tokens"),
+            "estimated_usd": snap.get("estimated_usd"),
+            "cost_known": snap.get("cost_known"),
+            "calls": snap.get("calls"),
+        }
+    entries = list(getattr(client, "log", []) or [])
+    prompt = sum(int(e.get("prompt_tokens") or 0) for e in entries)
+    completion = sum(int(e.get("completion_tokens") or 0) for e in entries)
+    costs = [e.get("estimated_usd") for e in entries]
+    known = all(c is not None for c in costs) and bool(costs)
+    return {
+        "prompt_tokens": prompt,
+        "completion_tokens": completion,
+        "total_tokens": prompt + completion,
+        "estimated_usd": sum(float(c) for c in costs if c is not None) if known else None,
+        "cost_known": known,
+        "calls": len(entries),
+    }
+
+
+def build_metadata(
+    *,
+    provider: str,
+    model: Optional[str],
+    mock: bool,
+    condition: Optional[str] = None,
+    config_path: Any = None,
+    prompt_hashes: Optional[Dict[str, str]] = None,
+    usage: Optional[Dict[str, Any]] = None,
+    ground_truth_is_verified: bool = False,
+) -> Dict[str, Any]:
+    """Traceability block attached to every saved record (knowledge.md §6)."""
+    hashes = dict(prompt_hashes or {})
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "git_sha": git_sha(),
+        "config_hash": file_hash(config_path),
+        "prompt_hash": hashes.get(condition) if condition else None,
+        "prompt_hashes": hashes,
+        "provider": provider,
+        "model": model,
+        "mock": bool(mock),
+        "ground_truth_verified": bool(ground_truth_is_verified),
+        "token_usage": usage or {},
+        "estimated_usd": (usage or {}).get("estimated_usd"),
+    }
 
 
 def load_ground_truth(data_path: Any = None) -> List[Dict[str, Any]]:
@@ -125,6 +240,49 @@ def evaluate(
         "unmatched_pred": len(match.get("unmatched_pred", [])),
         "unmatched_truth": len(match.get("unmatched_truth", [])),
         "judge_used": bool(match.get("judge_used", False)),
+    }
+
+
+def run_condition_variant(
+    name: str,
+    condition: str,
+    client: Any,
+    ground_truth: List[Dict[str, Any]],
+    system_description: str,
+    attacker_profile: str = "nation-state",
+    dedup_threshold: float = 0.8,
+    judge: Any = None,
+    config_path: Any = None,
+) -> Dict[str, Any]:
+    """Run one condition from the registry and attach provenance metadata."""
+    from src.core.pipeline import RunContext
+    from src.core.registry import run_condition
+
+    ctx = RunContext(
+        client=client,
+        system_description=system_description,
+        attacker_profile=attacker_profile,
+        condition=condition,
+        dedup_threshold=dedup_threshold,
+    )
+    predictions = run_condition(condition, ctx)
+    metrics = evaluate(predictions, ground_truth, judge=judge)
+    metadata = build_metadata(
+        provider=getattr(client, "provider", "mock"),
+        model=getattr(client, "model", None),
+        mock=bool(getattr(client, "is_mock", False)),
+        condition=condition,
+        config_path=config_path,
+        usage=client_usage(client),
+        ground_truth_is_verified=ground_truth_verified(ground_truth),
+    )
+    return {
+        "method": name,
+        "condition": condition,
+        "predictions": predictions,
+        "metrics": metrics,
+        "stages": list(ctx.notes.get("stages", [])),
+        **metadata,
     }
 
 

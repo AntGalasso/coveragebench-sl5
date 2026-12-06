@@ -1,0 +1,18 @@
+Condition C7 - decomposition, attack tree, critic and atomic dedup, no verify.
+
+Decompose the system, build attack trees, review the leaves critically, then
+merge any two records that describe the same action. No verification step is
+applied: this condition measures dedup without the verifier filter.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one atomic action", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of atomic leaves.

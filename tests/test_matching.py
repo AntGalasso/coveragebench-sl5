@@ -3,7 +3,11 @@
 import json
 from pathlib import Path
 
+import pytest
+
+from src.evaluation.judge import BatchJudge
 from src.evaluation.matching import match_predictions
+from src.models.llm_client import LLMClient
 
 ROOT = Path(__file__).resolve().parents[1]
 GT_PATH = ROOT / "data" / "rand_vectors" / "rand_38.json"
@@ -115,3 +119,61 @@ def test_identical_titles_with_matching_verdict_gives_full_recall():
     preds = [{"title": t["title"]} for t in truth]
     res = match_predictions(preds, truth, judge=_title_judge)
     assert len(res["matches"]) == 38
+
+
+# --------------------------------------------------------------------------- #
+# Batch judge controls (PREREG section 7)
+
+
+def _judge_with_response(verdicts, **kwargs):
+    client = LLMClient(provider="mock", responses={"coverage judge": json.dumps(verdicts)})
+    return BatchJudge(client, prompt_text="You are a strict coverage judge.\n{{CANDIDATES}}\n{{GROUND_TRUTH}}", **kwargs)
+
+
+def test_oracle_judge_reaches_full_recall():
+    truth = _ground_truth()
+    verdicts = {f"T{i}": [f"G{i}"] for i in range(1, len(truth) + 1)}
+    judge = _judge_with_response(verdicts)
+    res = match_predictions(truth, truth, judge=judge)
+    assert len(res["matches"]) == len(truth)
+    assert len(res["matches"]) / len(truth) == 1.0
+
+
+def test_null_judge_gives_zero_recall():
+    truth = _ground_truth()
+    judge = _judge_with_response({})
+    res = match_predictions(truth, truth, judge=judge)
+    assert res["matches"] == []
+    assert len(res["matches"]) / len(truth) == 0.0
+
+
+def test_judge_cache_is_idempotent(tmp_path):
+    truth = _ground_truth()[:3]
+    verdicts = {"T1": ["G1"]}
+    judge = _judge_with_response(verdicts, cache_dir=tmp_path / "judge-cache")
+    first = judge(truth, truth)
+    calls_after_first = judge.calls
+    second = judge(truth, truth)
+    assert first == second == {0: [0]}
+    assert judge.calls == calls_after_first
+    assert judge.cache_hits == 1
+
+
+def test_judge_ignores_malformed_verdicts():
+    truth = _ground_truth()[:3]
+    judge = _judge_with_response({"T1": ["G99"], "bogus": ["G1"], "T2": "G1"})
+    assert judge(truth, truth) == {}
+
+
+def test_judge_refuses_same_model_family():
+    client = LLMClient(provider="mock", model="same-model")
+    with pytest.raises(ValueError):
+        BatchJudge(client, judge_model="same-model", generator_model="same-model")
+
+
+def test_judge_prompt_contains_numbered_items():
+    truth = _ground_truth()[:2]
+    judge = _judge_with_response({})
+    prompt = judge.build_prompt(truth, truth)
+    assert "T1:" in prompt and "G2:" in prompt
+    assert "{{CANDIDATES}}" not in prompt

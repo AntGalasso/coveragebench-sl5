@@ -1,0 +1,19 @@
+Condition C1 - asset decomposition.
+
+First decompose the system into its security-relevant assets (compute, model
+weights, data stores, identity, supply chain, people, physical access). Then
+enumerate one atomic threat per asset, as a JSON array. Stay on the assets
+actually named in the description; do not invent systems that are not there.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one sentence", "category": "asset-oriented label",
+ "asset": "the decomposed asset", "prerequisites": ["what the attacker needs"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array.

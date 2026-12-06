@@ -1,0 +1,19 @@
+Condition C8 - full pipeline with a second critic pass.
+
+Decompose the system into assets, build attack trees, emit one atomic action
+per record, and review the list twice: once for grounding in the description,
+once for missing prerequisites. Keep only steps whose prerequisites are named
+or implied by the description.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "one atomic action", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of atomic leaves.

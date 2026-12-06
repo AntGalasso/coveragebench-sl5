@@ -87,6 +87,7 @@ class ThreatGenerator:
         attacker_profile: Optional[str] = None,
         strategy: str = "single-pass",
         n: Optional[int] = None,
+        prompt: Optional[str] = None,
         **kwargs: Any,
     ) -> List[dict]:
         sd = self.system_description if system_description is None else system_description
@@ -99,8 +100,8 @@ class ThreatGenerator:
         if system is not None:
             call_kwargs["system"] = system
 
-        prompt = build_prompt(sd, ap, strategy)
-        text = self.client.complete(prompt, **call_kwargs)
+        prompt_text = prompt if prompt is not None else build_prompt(sd, ap, strategy)
+        text = self.client.complete(prompt_text, **call_kwargs)
         raw_threats = parse_threats(text)
         normalized: List[dict] = []
         for t in raw_threats:

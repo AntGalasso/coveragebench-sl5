@@ -1,0 +1,19 @@
+Condition C3 - decomposition plus attack tree.
+
+Decompose the system into assets, then arrange the threats as an attack tree:
+a root goal, intermediate steps, and atomic leaves. Return the leaves (one
+atomic threat per record) as a JSON array; each title must name a single step,
+not a chain.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "single attack step", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of leaves.

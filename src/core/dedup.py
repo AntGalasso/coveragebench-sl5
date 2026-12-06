@@ -65,6 +65,49 @@ def text_similarity(a: Any, b: Any) -> float:
     return jaccard_similarity(_composite_text(a), _composite_text(b))
 
 
+def claim_key(x: Any) -> str:
+    """Identity of the *claim* (title + asset), never of an id field."""
+    if isinstance(x, dict):
+        parts = (x.get("title", ""), x.get("asset", ""))
+    else:
+        parts = (getattr(x, "title", ""), getattr(x, "asset", ""))
+    return "|".join(normalize_text(p) for p in parts).strip("|")
+
+
+def atomicize(threats: List[Any]) -> Tuple[List[Any], List[List[int]]]:
+    """Guarantee one atomic vector per record: identical claims are merged.
+
+    Two records that describe the same action on the same asset are the same
+    atomic vector regardless of their ids, so the first one is kept and the
+    rest are recorded in its group. This is what makes a prediction count once
+    in precision, and what the AtomicDedup stage runs before semantic dedup.
+    """
+    kept: List[Any] = []
+    groups: List[List[int]] = []
+    index: dict[str, int] = {}
+    for i, threat in enumerate(threats):
+        key = claim_key(threat)
+        if key and key in index:
+            groups[index[key]].append(i)
+            continue
+        if key:
+            index[key] = len(kept)
+        kept.append(threat)
+        groups.append([])
+    return kept, groups
+
+
+def atomic_deduplicate(
+    threats: List[Any], threshold: float = 0.8
+) -> Tuple[List[Any], List[List[int]]]:
+    """Atomicize, then merge near-duplicates; output has one claim per record."""
+    kept, groups = atomicize(threats)
+    kept, semantic_groups = deduplicate(kept, threshold=threshold)
+    for gi, members in enumerate(semantic_groups):
+        groups[gi].extend(members)
+    return kept, groups
+
+
 def deduplicate(threats: List[Any], threshold: float = 0.8) -> Tuple[List[Any], List[List[int]]]:
     kept: List[Any] = []
     groups: List[List[int]] = []

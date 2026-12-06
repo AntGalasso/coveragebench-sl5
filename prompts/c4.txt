@@ -1,0 +1,18 @@
+Condition C4 - attack tree plus critic, no deduplication.
+
+Build an attack tree for the system and emit its atomic leaves, then apply a
+critical review pass: drop leaves whose prerequisites are contradicted by the
+description. Do not deduplicate; near-duplicates may remain on purpose.
+
+Attacker profile: {{ATTACKER_PROFILE}}
+
+Each threat object:
+{"id": "T1", "title": "single attack step", "category": "tree branch label",
+ "asset": "the asset", "prerequisites": ["the previous step or access needed"],
+ "capability_level": "nation-state|insider|criminal|script-kiddie",
+ "in_scope": true}
+
+System description:
+{{SYSTEM_DESCRIPTION}}
+
+Return ONLY the JSON array of reviewed leaves.

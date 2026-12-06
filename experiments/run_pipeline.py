@@ -1,4 +1,4 @@
-"""Pipeline experiment runner for CoverageBench-SL5."""
+"""Pipeline experiment runner: variants are registry conditions, not branches."""
 
 from __future__ import annotations
 
@@ -13,41 +13,36 @@ import argparse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from src.core.dedup import deduplicate
-from src.models.critic import ThreatCritic
-from src.models.generator import ThreatGenerator
-from src.models.control_mapper import ControlMapper
-from src.models.verifier import ThreatVerifier
-
 try:
     from .common import (
         DEFAULT_OUTPUT_DIR,
-        evaluate,
         load_ground_truth,
         load_system_description,
         make_client,
         plot_category_recall,
         plot_coverage_curve,
         plot_precision_recall,
+        run_condition_variant,
         save_csv,
         save_json,
     )
 except ImportError:
     from common import (
         DEFAULT_OUTPUT_DIR,
-        evaluate,
         load_ground_truth,
         load_system_description,
         make_client,
         plot_category_recall,
         plot_coverage_curve,
         plot_precision_recall,
+        run_condition_variant,
         save_csv,
         save_json,
     )
 
 SUMMARY_FIELDS = [
     "method",
+    "condition",
     "total_pred",
     "unique_pred",
     "matched",
@@ -58,6 +53,13 @@ SUMMARY_FIELDS = [
     "total_tokens",
     "total_cost_usd",
 ]
+
+# Method name -> condition in CONDITION_REGISTRY.
+METHOD_CONDITIONS = (
+    ("gen_critic", "C2"),
+    ("gen_critic_dedup", "C7"),
+    ("full_pipeline", "C6"),
+)
 
 
 def run_pipeline(
@@ -70,39 +72,26 @@ def run_pipeline(
     base_url: Optional[str] = None,
     dedup_threshold: float = 0.8,
     judge: Any = None,
+    config_path: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     client = make_client(provider=provider, seed=seed, model=model, api_key=api_key, base_url=base_url, **kwargs)
     ground_truth = load_ground_truth()
     system_description = load_system_description()
 
-    generator = ThreatGenerator(client, system_description=system_description, attacker_profile="nation-state", temperature=0.0)
-    critic = ThreatCritic(client)
-
-    results: List[Dict[str, Any]] = []
-
-    # 1. gen + critic
-    base = generator.generate(strategy="single-pass")
-    revised = critic.revise(base, system_description=system_description, attacker_profile="nation-state")
-    metrics = evaluate(revised, ground_truth, judge=judge)
-    results.append({"method": "gen_critic", "predictions": revised, "metrics": metrics})
-
-    # 2. gen + critic + dedup
-    base2 = generator.generate(strategy="single-pass")
-    revised2 = critic.revise(base2, system_description=system_description, attacker_profile="nation-state")
-    deduped, _ = deduplicate(revised2, threshold=dedup_threshold)
-    metrics2 = evaluate(deduped, ground_truth, judge=judge)
-    results.append({"method": "gen_critic_dedup", "predictions": deduped, "metrics": metrics2})
-
-    # 3. full pipeline
-    base3 = generator.generate(strategy="single-pass")
-    revised3 = critic.revise(base3, system_description=system_description, attacker_profile="nation-state")
-    deduped3, _ = deduplicate(revised3, threshold=dedup_threshold)
-    mapped = ControlMapper().map_all(deduped3)
-    verified = ThreatVerifier().verify_all(mapped)
-    valid_preds = verified.get("valid", mapped)
-    metrics3 = evaluate(valid_preds, ground_truth, judge=judge)
-    results.append({"method": "full_pipeline", "predictions": valid_preds, "metrics": metrics3})
+    results: List[Dict[str, Any]] = [
+        run_condition_variant(
+            name,
+            condition,
+            client,
+            ground_truth,
+            system_description,
+            dedup_threshold=dedup_threshold,
+            judge=judge,
+            config_path=config_path,
+        )
+        for name, condition in METHOD_CONDITIONS
+    ]
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -115,6 +104,7 @@ def run_pipeline(
         rows.append(
             {
                 "method": result["method"],
+                "condition": result["condition"],
                 "total_pred": metrics.get("total_pred", 0),
                 "unique_pred": metrics.get("unique_pred", 0),
                 "matched": metrics.get("matched", 0),
@@ -138,7 +128,7 @@ def run_pipeline(
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run threat-modeling pipelines.")
-    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local"], default="mock")
+    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local", "adaption"], default="mock")
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
