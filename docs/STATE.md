@@ -1,6 +1,6 @@
 # STATE — CoverageBench-SL5
 
-Ultimo aggiornamento: Cycle 10 (2026-12-06), metaprompt v6 (`docs/Metaprompt06.md`).
+Ultimo aggiornamento: Cycle 10 (2026-12-06), metaprompt v6 (`docs/Metaprompt06.md`), Step 2.
 Ruolo: BUILDER. Gate di verità: `python tools/audit.py`.
 Baseline di questo ciclo (stato trovato, non prodotto qui): `e31f38c`.
 
@@ -23,8 +23,8 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 |---|---|---|---|
 | 0 — verifica dello stato dichiarato | DONE | `e31f38c` + commit di questo aggiornamento | audit 23/0/3, pytest 206, GT 38/38 tracciabile; due divergenze dichiarate sotto |
 | 1 — test derivato, non indebolito | DONE | commit "Derive ground_truth_verified from the data" | due fixture: file reale → `True`, copia con un vettore non verificato → `False` |
-| 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED | — | richiede `ADAPTION_API_KEY` e budget approvato: sono chiamate reali al giudice |
-| 3 — stima budget e STOP per approvazione | OPEN | — | `scripts/estimate_budget.py` non ancora calibrato su `mve_run002` |
+| 2 — controlli di validità del giudice (T0-VALIDITY) | BLOCKED(H4) | commit "Add the judge validity controls and their offline tests" | harness completo (ORACLE/NULL/SCOPE/DUP/SHUFFLE/STRICTNESS) + 25 test offline; il CLI si ferma senza `ADAPTION_API_KEY` e non scrive nulla: **nessun numero ORACLE/NULL esiste ancora** |
+| 3 — stima budget e STOP per approvazione | BLOCKED(H4) | commit "Calibrate the budget estimate from the MVE token log" | stima calibrata su `mve_run002`: 81.945 token e **0,0167 USD provvisori** (tetti 5 USD / 4.000.000 token, dentro); proiezione per condizione non misurabile, vedi sotto |
 | 4 — griglia pre-registrata | BLOCKED(H4) | — | richiede approvazione del tetto di spesa |
 | 5 — pacchetto di adjudication (T0-PREC) | BLOCKED(H2) | — | serve la run giudicata della Fase 4 |
 | 6 — statistiche | BLOCKED | — | dipende dallo Step 4 |
@@ -42,7 +42,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | T0-GT | Ground truth dei 38 vettori RAND derivata da `data/source/rand_table5_1.txt` (page + source_quote + capability) | DONE | `data/rand_vectors/rand_38.json`; `tests/test_rand_vectors_schema.py`; `tools/audit.py` |
 | T0-JUDGE | Judge LLM a batch con cache dedicata `(candidate_hash, gt_hash, judge_model)`, prompt versionato, controlli Oracle/Null | DONE | `src/evaluation/judge.py`; `prompts/judge_v1.txt`; `tests/test_matching.py` |
 | T0-M | Baseline embedding, 40 match CSV e Cohen's kappa (richiede adjudication umana) | OPEN | `results/judge_adjudication_40.csv` |
-| T0-VALIDITY | Controlli ORACLE / NULL / DUP / SHUFFLE / STRICTNESS / MEMORIZATION | BLOCKED(H3) | `tests/validity/` |
+| T0-VALIDITY | Controlli ORACLE / NULL / DUP / SHUFFLE / STRICTNESS / MEMORIZATION | BLOCKED(H4) | `tests/validity/`; `tools/validity_controls.py`; `src/evaluation/validity.py` |
 | T0-PREC | Campione manuale di validità (≥60 minacce stratificate) + IC | BLOCKED(H2) | `results/adjudication_sample.csv` |
 | T1-CLIENT | llm_client: usage/costo, retry+backoff, timeout 120 s, cache atomica, budget guard, riparazione JSON | DONE | `src/models/llm_client.py`; `tests/test_llm_client.py`; `configs/models.yaml` |
 | T1-RUNNER | Runner a griglia da config, `--max-workers`, checkpoint atomico, `--resume`, manifest, `BUDGET_TOKENS`, `scripts/estimate_budget.py` | DONE | `scripts/estimate_budget.py`; `experiments/run_grid.py`; `tests/test_run_grid.py` |
@@ -103,12 +103,79 @@ errore, ed è il motivo per cui un controllo ingenuo "la quote sta a pagina 15" 
    `judge_used: true`. Per l'invariante 4 e 5 non può entrare in nessuna tabella: va rifatta
    dopo lo Step 3, con identità del giudice nel record.
 
+## Step 2 — controlli di validità: cosa esiste, cosa manca (2026-12-06)
+
+Costruito e verificato **offline**, non eseguito sulle chiamate reali.
+
+| Controllo | Soglia | Cosa misura |
+|---|---|---|
+| ORACLE | self-match ≥ 0.85 | il generatore di controllo parafrasa i 36 vettori in scope; il giudice li rimappa. Riporta self-match broad e full, cross-talk medio e le coppie confuse |
+| NULL | frazione matchata ≤ 0.10 | 24 problemi operativi/di business estranei al furto dei pesi; elenca ogni falso positivo |
+| SCOPE | nessuna soglia, non è un controllo di falsi positivi | due minacce che *devono* colpire i vettori fuori scope (V029/V030), per separare gestione dello scope da falsi positivi |
+| DUP | nessun merge fra vettori diversi, nessun match doppio | due parafrasi indipendenti per 15 vettori, dedup semantica a soglia 0.8, poi giudizio sui tenuti |
+| SHUFFLE | match di posizione ≤ 0.10 | descrizioni ruotate di un posto: un giudice posizionale verrebbe smascherato; si riporta anche il match "descrizione trasportata" come diagnostica |
+| STRICTNESS | nessuna soglia | stesse run rigiudicate con `judge_v1_strict` e `judge_v1_lenient`; per condizione e stabilità della classifica |
+
+Dove sta cosa:
+
+- `src/evaluation/validity.py` — le misure, pure e testabili, con le soglie accanto ai numeri che vincolano.
+- `tools/validity_controls.py` — il runner: chiave solo da ambiente, tetto letto da `.bus/APPROVED.md`, budget padre condiviso fra generatore e giudice, un file `results/validity/<controllo>.json` per controllo con provenance (git sha, hash config e ground truth, modello e hash del prompt del giudice, token, costo dal file prezzi, `prices_verified_on: null`).
+- `tests/validity/` — sei file di test offline: aritmetica di ogni controllo, il set NULL (dimensione 20–30, nessuna minaccia "break-in"/"takeover"), e il fail-closed del CLI.
+- `prompts/judge_v1_strict.txt`, `prompts/judge_v1_lenient.txt` — le due varianti di STRICTNESS, con gli stessi placeholder.
+- `configs/prices.yaml` — tabella prezzi provvisoria fornita dall'operatore (deepseek-v4-flash 0.04/0.13, gemma-4-31b-it 0.09/0.34, glm-5.2 1/4), `verified_on: null`.
+
+**Perché non ci sono numeri ORACLE/NULL.** `ADAPTION_API_KEY` non è visibile a questo
+processo: assente da `os.environ`, e assente anche a livello utente e macchina su Windows
+(`[Environment]::GetEnvironmentVariable(...,"User"|"Machine")` restituisce stringa vuota).
+Il runner quindi esce con codice 2 prima di qualsiasi chiamata e non crea file:
+
+```
+validity controls refused: ADAPTION_API_KEY is not set in this process.
+These are real judge calls; there is no mock fallback. Nothing was run or written.
+```
+
+Nessun numero è stato inventato al posto di ORACLE/NULL.
+
+### Difetto trovato e corretto: l'usage per record era cumulativo
+
+In `results/mve_run002` ogni record riporta lo snapshot del `BudgetGuard` **condiviso** da
+tutta la griglia: i totali per record sono cumulativi (14.316 → 19.767 → 25.182 → …),
+quindi i 62.281 token sono reali solo come totale di griglia, non attribuibili a una run o a
+una condizione. `BudgetGuard` ora accetta un `parent`: ogni job ha il proprio guard (il
+record riporta i *suoi* token) e il padre impone il tetto sull'intera griglia. `run_grid`
+usa un guard per job; il manifest continua a mostrare il totale.
+
+## Step 3 — stima (calcolata, non ancora un passo approvato)
+
+`scripts/estimate_budget.py --from-checkpoint` legge i token reali di `mve_run002`
+(9 run, 16 chiamate, 62.281 token generatore), proietta la matrice pre-registrata
+(C0/C4/C6 × 3 seed = 9 run), aggiunge una chiamata di giudizio per run e converte con
+`configs/prices.yaml`:
+
+| Voce | Token | USD (provvisori) |
+|---|---|---|
+| Generatore (gemma-4-31b-it) | 62.280 | 0,0158 |
+| Giudice (deepseek-v4-flash) | 19.665 | 0,0009 |
+| Totale | **81.945** | **0,0167** |
+
+Tetti: 5 USD e 4.000.000 token → **dentro entrambi**. La quota del giudice (1.985 token di
+prompt per chiamata) è una stima `caratteri/4` sul prompt realmente renderizzato, non una
+misura: è etichettata `estimate_basis` nell'output. La proiezione per condizione non è
+misurabile dai log attuali (snapshot cumulativi); il file lo dichiara invece di spacciare
+differenze per misure.
+
+Il passo 3 non è "approvato": il metaprompt lo fa dipendere dal passaggio di ORACLE/NULL, e
+quei numeri non esistono. Resta `BLOCKED(H4)` insieme allo Step 4.
+
 ## Prossimo task
 
-Step 2 (controlli di validità del giudice). È bloccato su due cose umane: `ADAPTION_API_KEY`
-nell'ambiente e un tetto di spesa approvato, perché ORACLE/NULL/DUP/SHUFFLE/STRICTNESS sono
-chiamate reali al giudice (non mock). Senza quelle due cose il gate resta verde e nessun
-numero viene inventato.
+1. Rendere `ADAPTION_API_KEY` visibile al processo che esegue i comandi (variabile utente
+   Windows, poi riaprire l'app) e rilanciare
+   `python tools/validity_controls.py --control all`. Servono ORACLE ≥ 0.85 e NULL ≤ 0.10;
+   se una delle due fallisce, fermarsi e riportare i numeri, senza lanciare la griglia.
+2. Aggiungere ai record di `run_grid` `judge_model`, `judge_hash`, `judge_prompt_hash`
+   (invariante 3 non verificabile a posteriori senza di essi) prima dello Step 4.
+3. Con ORACLE/NULL verdi: `run_grid` sulla matrice MVE, `--max-usd 5 --max-tokens 4000000`.
 
 ## Stato reale della ground truth
 
