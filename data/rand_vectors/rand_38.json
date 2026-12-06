@@ -7,7 +7,6 @@
     "prerequisites": [
       "network reachability to cluster"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -28,7 +27,6 @@
     "prerequisites": [
       "foothold in adjacent tenant"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -49,7 +47,6 @@
     "prerequisites": [
       "valid low-privilege account"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -70,7 +67,6 @@
     "prerequisites": [
       "access to monitoring subnet"
     ],
-    "capability_level": "criminal",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -91,7 +87,6 @@
     "prerequisites": [
       "ability to install plugin"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -112,7 +107,6 @@
     "prerequisites": [
       "email access to target"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -133,7 +127,6 @@
     "prerequisites": [
       "network path to gateway"
     ],
-    "capability_level": "script-kiddie",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -154,7 +147,6 @@
     "prerequisites": [
       "leaked credential database"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -175,7 +167,6 @@
     "prerequisites": [
       "man-in-the-middle position"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -196,7 +187,6 @@
     "prerequisites": [
       "supply of malicious library"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -217,7 +207,6 @@
     "prerequisites": [
       "network position"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -238,7 +227,6 @@
     "prerequisites": [
       "code execution on host"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -259,7 +247,6 @@
     "prerequisites": [
       "valid standard user account"
     ],
-    "capability_level": "criminal",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -280,7 +267,6 @@
     "prerequisites": [
       "internet reachability"
     ],
-    "capability_level": "script-kiddie",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -301,7 +287,6 @@
     "prerequisites": [
       "knowledge of backup location"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -322,7 +307,6 @@
     "prerequisites": [
       "admin-equivalent config access"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -343,7 +327,6 @@
     "prerequisites": [
       "ability to replace file"
     ],
-    "capability_level": "criminal",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -364,7 +347,6 @@
     "prerequisites": [
       "physical or co-resident access"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -385,7 +367,6 @@
     "prerequisites": [
       "physical presence in facility"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -406,7 +387,6 @@
     "prerequisites": [
       "tap on internal link"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -427,7 +407,6 @@
     "prerequisites": [
       "compromised internal host"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -448,7 +427,6 @@
     "prerequisites": [
       "building access badge"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -469,7 +447,6 @@
     "prerequisites": [
       "access to disposal chain"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -490,7 +467,6 @@
     "prerequisites": [
       "brief physical access"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -511,7 +487,6 @@
     "prerequisites": [
       "social engineering of staff"
     ],
-    "capability_level": "criminal",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -532,7 +507,6 @@
     "prerequisites": [
       "dependency update channel"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -553,7 +527,6 @@
     "prerequisites": [
       "vendor update mechanism"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -574,7 +547,6 @@
     "prerequisites": [
       "legitimate vendor credentials"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -595,7 +567,6 @@
     "prerequisites": [
       "interception of shipment"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -616,7 +587,6 @@
     "prerequisites": [
       "access to target employee"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -637,7 +607,6 @@
     "prerequisites": [
       "leverage over individual"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -658,7 +627,6 @@
     "prerequisites": [
       "recruitment influence"
     ],
-    "capability_level": "nation-state",
     "in_scope": false,
     "description": null,
     "page": null,
@@ -679,7 +647,6 @@
     "prerequisites": [
       "relationship with partner"
     ],
-    "capability_level": "insider",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -700,7 +667,6 @@
     "prerequisites": [
       "ability to supply model file"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -721,7 +687,6 @@
     "prerequisites": [
       "data ingestion access"
     ],
-    "capability_level": "nation-state",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -742,7 +707,6 @@
     "prerequisites": [
       "prompt input channel"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -763,7 +727,6 @@
     "prerequisites": [
       "API access"
     ],
-    "capability_level": "script-kiddie",
     "in_scope": true,
     "description": null,
     "page": null,
@@ -784,7 +747,6 @@
     "prerequisites": [
       "large query budget"
     ],
-    "capability_level": "criminal",
     "in_scope": true,
     "description": null,
     "page": null,

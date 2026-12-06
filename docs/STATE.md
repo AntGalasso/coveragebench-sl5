@@ -21,6 +21,7 @@ La tabella task usa il formato `| ID | Titolo | Stato | Evidenza |`. Stati ammes
 | ID | Titolo | Stato | Evidenza |
 |---|---|---|---|
 | T0-AUDIT | Gate di verità `tools/audit.py` con self-test che riproduce il bug `page: 42` | DONE | `tools/audit.py`; `tests/test_audit.py` |
+| T0-IDLEAK | Matching senza confronto di `id` né similarità lessicale; check HARD `id-leak`; test negativo su 38 minacce con id V001–V038 | DONE | `src/evaluation/matching.py`; `tools/audit.py`; `tests/test_matching.py` |
 | T0-DEFAB | De-fabrication RAND-38: `page: 42`, descrizioni a template, `["OC1","OC2"]` costante rimossi | DONE | `data/rand_vectors/rand_38.json`; `data/rand_vectors/PROVENANCE.md`; `tools/defabricate_rand38.py`; `tests/test_rand_vectors_schema.py` |
 | T0-MOCK | Stop fallback silenzioso a mock, stop codici SL5 inventati, verifier = prerequisiti | DONE | `experiments/run_live.py`; `tests/test_run_live.py`; `src/models/control_mapper.py`; `src/models/llm_client.py`; `src/models/verifier.py`; `tests/test_verifier.py`; `tests/test_control_mapper.py`; `tests/test_llm_client.py` |
 | T0-GT | Ground truth dei 38 vettori RAND derivata da `data/source/rand_table5_1.txt` (page + source_quote + verified) | BLOCKED(H1) | `data/source/rand_table5_1.txt` |
@@ -50,10 +51,11 @@ Serve H1 (`data/source/rand_table5_1.txt`) per la codifica vera.
 
 ## Dubbi / debito tecnico dichiarato
 
-- `src/evaluation/matching.py` usa ancora match per `id` e Jaccard su token: **vietato** da
-  knowledge.md §5.1. È registrato come OPEN VIOLATION dell'audit finché T0-M non è chiuso.
-- `data/rand_vectors/rand_38.json` conserva il campo extra `capability_level` (non presente nello
-  schema v5 §4): è un'ipotesi, non un valore della fonte. Va rimosso o ricodificato in T0-GT.
+- `src/evaluation/matching.py` non confronta più `id` né token, ma **non ha ancora un judge**: con
+  `judge=None` non produce alcun match. Il batch LLM judge arriva in T0-M; fino ad allora ogni
+  metrica di coverage vale 0 per costruzione e non è riportabile.
+- `data/rand_vectors/rand_38.json`: il campo extra `capability_level` è stato rimosso (non era nello
+  schema v5 §4 e il suo valore non aveva fonte).
 - `configs/*.yaml` contengono JSON (valido come YAML, ma il formato va deciso una volta sola).
 - `data/system_description/notional_dc.md` contiene una stringa corrotta (`Flussi`): innocua per il
   codice, da sistemare quando la system description diventa un asse sperimentale (P5).

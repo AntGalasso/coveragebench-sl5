@@ -56,46 +56,52 @@ def duplicate_rate(total_pred: int, unique_pred: int) -> float:
     return (float(total_pred) - float(unique_pred)) / float(total_pred)
 
 
-def coverage_curve(predictions: List[Any], ground_truth: List[Any], threshold: float = 0.6) -> List[Dict[str, Any]]:
-    # lazy import to avoid circular
-    from .matching import match_predictions
+def coverage_curve(
+    matches: List[Any],
+    n_predictions: int,
+    total_truth: int,
+) -> List[Dict[str, Any]]:
+    """Recall after revealing the first k predictions.
 
-    total_truth = len(ground_truth)
+    Built from the single batch verdict the judge already produced, so scoring a
+    run costs O(1) judge calls instead of one call per prefix (knowledge.md §5.1,
+    batch judging). ``pred_index`` comes from ``match_predictions``.
+    """
     out: List[Dict[str, Any]] = []
-    for k in range(1, len(predictions) + 1):
-        first_k = predictions[:k]
-        # dedup implicit by id, keep first occurrence
-        seen: set[str] = set()
-        unique_preds: List[Any] = []
-        for p in first_k:
-            pid = p.get("id") if isinstance(p, dict) else getattr(p, "id", None)
-            key = str(pid) if pid is not None and str(pid).strip() != "" else None
-            if key is not None and key in seen:
-                continue
-            if key is not None:
-                seen.add(key)
-            unique_preds.append(p)
-        res = match_predictions(unique_preds, ground_truth, threshold=threshold)
-        matched = len(res["matches"])
-        recall = vector_recall(matched, total_truth)
-        out.append({"k": k, "matched": matched, "recall": recall})
+    positions = [
+        int(m.get("pred_index"))
+        for m in matches
+        if isinstance(m, dict) and m.get("pred_index") is not None
+    ]
+    for k in range(1, int(n_predictions) + 1):
+        matched = sum(1 for pi in positions if pi < k)
+        out.append({"k": k, "matched": matched, "recall": vector_recall(matched, total_truth)})
     return out
 
 
 def cost_summary(records: List[Any]) -> Dict[str, Any]:
     total_tokens = 0
     total_cost = 0.0
+    cost_known = True
     for r in records:
         if isinstance(r, dict):
             total_tokens += int(r.get("tokens", 0) or 0)
-            total_cost += float(r.get("cost_usd", 0.0) or 0.0)
+            if r.get("estimated_usd") is None:
+                cost_known = False
+            else:
+                total_cost += float(r.get("estimated_usd") or 0.0)
         else:
             total_tokens += int(getattr(r, "tokens", 0) or 0)
-            total_cost += float(getattr(r, "cost_usd", 0.0) or 0.0)
+            value = getattr(r, "estimated_usd", None)
+            if value is None:
+                cost_known = False
+            else:
+                total_cost += float(value or 0.0)
     n = len(records)
     return {
         "total_tokens": total_tokens,
-        "total_cost_usd": total_cost,
+        "total_cost_usd": total_cost if cost_known else None,
+        "cost_known": cost_known,
         "per_vector_tokens": (float(total_tokens) / float(n)) if n else 0.0,
-        "per_vector_cost_usd": (total_cost / float(n)) if n else 0.0,
+        "per_vector_cost_usd": (total_cost / float(n)) if (n and cost_known) else None,
     }

@@ -40,7 +40,6 @@ REQUIRED_FIELDS = {
 }
 
 ALLOWED_CAPABILITIES = {"OC1", "OC2", "OC3", "OC4", "OC5"}
-ALLOWED_LEVELS = {"nation-state", "insider", "criminal", "script-kiddie"}
 
 # The description template an earlier cycle generated from title + asset.
 TEMPLATE_DESCRIPTION = re.compile(r"^adversary attempts? to .+ against the .+\.?$", re.I)
@@ -80,8 +79,9 @@ def test_required_fields(vectors):
         assert isinstance(v["provenance"], str) and v["provenance"].strip()
         assert isinstance(v["sl5_controls"], list)
         assert all(isinstance(x, str) and x for x in v["sl5_controls"])
-        if "capability_level" in v:
-            assert v["capability_level"] in ALLOWED_LEVELS
+        # A residual hypothesis field that is not in the v5 schema: removed in
+        # Cycle 9 because nothing in the repository can back its value.
+        assert "capability_level" not in v, f"{v['id']}: residual capability_level"
 
 
 def test_unverified_records_are_explicitly_unknown(vectors):

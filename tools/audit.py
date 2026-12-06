@@ -360,6 +360,29 @@ def check_no_ground_truth_leak(gate: Gate) -> None:
     gate.hard(not hits, "no ground truth in generation/critic", "; ".join(hits[:8]))
 
 
+# forbidden in src/evaluation/matching.py: id equality and lexical similarity
+ID_LEAK_PATTERNS = (
+    (re.compile(r"\bexact_match\b"), "exact_match"),
+    (re.compile(r"(?i)\bjaccard\b"), "token Jaccard"),
+    (re.compile(r"\bsemantic_similarity\b"), "lexical similarity"),
+    (re.compile(r"\b_id_of\b"), "reads the vector id"),
+    (re.compile(r"\[[\"']id[\"']\]|\.get\(\s*[\"']id[\"']"), "reads the vector id"),
+    (re.compile(r"(?i)\bids?\b\s*(==|!=)"), "compares vector ids"),
+)
+
+
+def check_matching_has_no_id_leak(gate: Gate) -> None:
+    """HARD: the matcher may not decide coverage from ids or surface tokens."""
+    path = gate.root / "src" / "evaluation" / "matching.py"
+    text = read_text(path)
+    hits = [label for pattern, label in ID_LEAK_PATTERNS if pattern.search(text)]
+    gate.hard(
+        bool(text.strip()) and not hits,
+        "matching never compares vector ids or tokens",
+        f"matching.py missing={not text.strip()} found={hits}",
+    )
+
+
 def check_no_secrets(gate: Gate) -> None:
     hits: List[str] = []
     for path in iter_text_files(gate.root, SCAN_DIRS + ("docs",)):
@@ -498,10 +521,6 @@ def check_judge_matching(gate: Gate) -> None:
     path = gate.root / "src/evaluation/matching.py"
     text = read_text(path)
     bad: List[str] = []
-    if re.search(r"\bid\b[^\n]*==|==\s*_id_of|_id_of\([^)]*\)\s*==", text):
-        bad.append("matches predictions by vector id")
-    if "jaccard" in text.lower():
-        bad.append("token Jaccard matching")
     if "judge" not in text.lower():
         bad.append("no LLM judge")
     gate.task_linked("T0-M", not bad, "matching is judge-based, no id/Jaccard", ", ".join(bad))
@@ -597,6 +616,7 @@ def run_audit(root: Path) -> Gate:
     parse_state(gate)
     check_ground_truth(gate)
     check_invented_codes(gate)
+    check_matching_has_no_id_leak(gate)
     check_templates(gate)
     check_no_ground_truth_leak(gate)
     check_no_secrets(gate)

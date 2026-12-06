@@ -13,7 +13,8 @@ in this repository.
 | `description` | `null` | The earlier value was produced by the template `Adversary attempts to <title> against the <asset>.`; that is not a paraphrase of the source, so it was removed rather than dressed up. |
 | `capability` | `null` | The earlier value was the constant `["OC1","OC2"]` on every record. |
 | `provenance` | `"unverified — awaiting data/source/rand_table5_1.txt (H1)"` | Explicit marker, never a citation. |
-| `id`, `category`, `title`, `asset`, `prerequisites`, `in_scope`, `capability_level` | kept | **Hypotheses**, not source values. They exist so the pipeline and its tests can run. |
+| `id`, `category`, `title`, `asset`, `prerequisites`, `in_scope` | kept | **Hypotheses**, not source values. They exist so the pipeline and its tests can run. |
+| `capability_level` | removed | Extra field, not in the v5 schema; its value had no source. |
 | `sl5_controls` | `[]` | SL5 control identifiers are not in this repository and must not be invented. |
 
 ## What unblocks real ground truth (H1)

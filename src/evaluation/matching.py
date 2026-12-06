@@ -1,104 +1,138 @@
-"""Two-level matching between predicted and ground-truth threats."""
+"""Judge-based matching between predicted and ground-truth threats.
+
+knowledge.md §5.1 forbids two things this module used to do:
+
+* comparing vector identifiers (``V001``..``V038``): 38 junk threats that only
+  shared the id of the ground truth scored recall 1.0 against it;
+* lexical token-overlap similarity: a surface-form heuristic that silently
+decides coverage without measuring anything.
+
+Every verdict now comes from an explicit judge object. If no judge is supplied
+nothing is matched and the result says so (``judge_used: False``): the absence
+of a judge must never be converted into a silent heuristic.
+
+A judge is any callable with the signature::
+
+    judge(predictions, ground_truth) -> {pred_index: [truth_index, ...]}
+
+Indices, not identifiers. ``src/evaluation/judge.py`` implements the batch LLM
+judge; tests use tiny deterministic stubs.
+"""
 
 from __future__ import annotations
 
-import re
-import string
-from typing import Any, Dict, List
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Protocol, Sequence
 
 
-def _get_field(obj: Any, name: str) -> str:
+class Judge(Protocol):
+    """Return, for each matched prediction index, the ground-truth indices it covers."""
+
+    def __call__(
+        self,
+        predictions: Sequence[Any],
+        ground_truth: Sequence[Any],
+    ) -> Mapping[int, Iterable[int]]:  # pragma: no cover - protocol
+        ...
+
+
+def _field(obj: Any, name: str) -> str:
     if isinstance(obj, dict):
         return str(obj.get(name, "") or "")
     return str(getattr(obj, name, "") or "")
 
 
-def _id_of(obj: Any) -> str:
-    return _get_field(obj, "id").strip()
+def _clean_verdicts(
+    raw: Any,
+    n_predictions: int,
+    n_truth: int,
+) -> Dict[int, List[int]]:
+    """Validate a judge's raw output into ``{pred_index: [truth_index, ...]}``.
+
+    Anything outside ``range`` or of the wrong type is dropped: a malformed
+    verdict must not be able to inflate coverage.
+    """
+    out: Dict[int, List[int]] = {}
+    if not isinstance(raw, Mapping):
+        return out
+    for key, values in raw.items():
+        try:
+            pi = int(key)
+        except (TypeError, ValueError):
+            continue
+        if pi < 0 or pi >= n_predictions:
+            continue
+        if isinstance(values, (str, bytes)) or not isinstance(values, Iterable):
+            continue
+        hits: List[int] = []
+        for value in values:
+            try:
+                ti = int(value)
+            except (TypeError, ValueError):
+                continue
+            if 0 <= ti < n_truth and ti not in hits:
+                hits.append(ti)
+        if hits:
+            out[pi] = sorted(hits)
+    return out
 
 
-def normalize_key(s: Any) -> str:
-    if s is None:
-        s = ""
-    text = str(s).lower().strip()
-    text = text.translate(str.maketrans("", "", string.punctuation))
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
+def match_predictions(
+    predictions: Sequence[Any],
+    ground_truth: Sequence[Any],
+    judge: Optional[Judge] = None,
+) -> Dict[str, Any]:
+    """Match predictions to ground truth using only the supplied judge.
 
-
-def _composite(obj: Any) -> str:
-    return " ".join([_get_field(obj, "title"), _get_field(obj, "asset"), _get_field(obj, "category")])
-
-
-def exact_match(pred: Any, truth: Any) -> bool:
-    pid = _id_of(pred)
-    tid = _id_of(truth)
-    if pid and tid and pid == tid:
-        return True
-    # fallback: normalized title+asset key
-    pk = normalize_key(" ".join([_get_field(pred, "title"), _get_field(pred, "asset")]))
-    tk = normalize_key(" ".join([_get_field(truth, "title"), _get_field(truth, "asset")]))
-    return pk != "" and pk == tk
-
-
-def semantic_similarity(a: Any, b: Any) -> float:
-    # token jaccard on title+asset+category
-    def toks(o: Any) -> set:
-        return set(normalize_key(_composite(o)).split())
-    sa = toks(a)
-    sb = toks(b)
-    union = sa | sb
-    base = (len(sa & sb) / len(union)) if union else 0.0
-    # boost if asset equal
-    asset_a = normalize_key(_get_field(a, "asset"))
-    asset_b = normalize_key(_get_field(b, "asset"))
-    if asset_a and asset_a == asset_b:
-        base = min(1.0, base + 0.1)
-    return float(base)
-
-
-def match_predictions(predictions: List[Any], ground_truth: List[Any], threshold: float = 0.6) -> Dict[str, Any]:
+    One-to-one greedy assignment in prediction order: each truth vector can be
+    covered by at most one prediction, and each prediction covers at most one
+    truth vector (the first still-unused index the judge named).
+    """
+    preds = list(predictions or [])
+    truth = list(ground_truth or [])
     matches: List[Dict[str, Any]] = []
-    used_pred: set[int] = set()
+
+    if judge is None:
+        return {
+            "matches": [],
+            "unmatched_pred": preds,
+            "unmatched_truth": truth,
+            "judge_used": False,
+            "verdicts": {},
+        }
+
+    verdicts = _clean_verdicts(judge(preds, truth), len(preds), len(truth))
     used_truth: set[int] = set()
-
-    # Level 1: exact match greedy
-    for pi, p in enumerate(predictions):
+    used_pred: set[int] = set()
+    for pi in sorted(verdicts):
         if pi in used_pred:
             continue
-        for ti, t in enumerate(ground_truth):
+        for ti in verdicts[pi]:
             if ti in used_truth:
                 continue
-            if exact_match(p, t):
-                matches.append({"pred": p, "truth": t, "score": 1.0, "level": "exact"})
-                used_pred.add(pi)
-                used_truth.add(ti)
-                break
+            matches.append(
+                {
+                    "pred": preds[pi],
+                    "truth": truth[ti],
+                    "pred_index": pi,
+                    "truth_index": ti,
+                    "score": 1.0,
+                    "level": "judge",
+                }
+            )
+            used_pred.add(pi)
+            used_truth.add(ti)
+            break
 
-    # Level 2: semantic best-first among residuals
-    candidates: List[tuple[float, int, int]] = []
-    for pi, p in enumerate(predictions):
-        if pi in used_pred:
-            continue
-        for ti, t in enumerate(ground_truth):
-            if ti in used_truth:
-                continue
-            score = semantic_similarity(p, t)
-            if score >= threshold:
-                candidates.append((score, pi, ti))
-    # sort by score desc, then pred index, then truth index
-    candidates.sort(key=lambda x: (-x[0], x[1], x[2]))
-    for score, pi, ti in candidates:
-        if pi in used_pred or ti in used_truth:
-            continue
-        matches.append({"pred": predictions[pi], "truth": ground_truth[ti], "score": float(score), "level": "semantic"})
-        used_pred.add(pi)
-        used_truth.add(ti)
-
-    unmatched_pred = [predictions[i] for i in range(len(predictions)) if i not in used_pred]
-    unmatched_truth = [ground_truth[i] for i in range(len(ground_truth)) if i not in used_truth]
     return {
         "matches": matches,
-        "unmatched_pred": unmatched_pred,
-        "unmatched_truth": unmatched_truth,
+        "unmatched_pred": [p for i, p in enumerate(preds) if i not in used_pred],
+        "unmatched_truth": [t for i, t in enumerate(truth) if i not in used_truth],
+        "judge_used": True,
+        "verdicts": verdicts,
     }
+
+
+def prediction_label(obj: Any, index: int) -> str:
+    """Human-readable label for logs and adjudication CSVs (never used for matching)."""
+    title = _field(obj, "title").strip()
+    return title or f"prediction-{index}"

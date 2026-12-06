@@ -95,11 +95,11 @@ def normalize_predictions(threats: Any) -> List[Dict[str, Any]]:
 def evaluate(
     predictions: Any,
     ground_truth: Any,
-    threshold: float = 0.6,
+    judge: Any = None,
 ) -> Dict[str, Any]:
     preds = normalize_predictions(predictions)
     truth = [dict(x) for x in (ground_truth if isinstance(ground_truth, (list, tuple)) else [ground_truth]) if isinstance(x, dict)]
-    match = match_predictions(preds, truth, threshold=threshold)
+    match = match_predictions(preds, truth, judge=judge)
     matched = len(match.get("matches", []))
     total_pred = len(preds)
     total_truth = len(truth)
@@ -109,7 +109,7 @@ def evaluate(
     f1_val = f1(prec, rec)
     dr = (float(total_pred - unique_pred) / float(total_pred)) if total_pred else 0.0
     cr = category_recall(match.get("matches", []), truth)
-    curve = coverage_curve(preds, truth, threshold=threshold)
+    curve = coverage_curve(match.get("matches", []), total_pred, total_truth)
     cs = cost_summary(preds)
     return {
         "total_pred": total_pred,
@@ -124,6 +124,7 @@ def evaluate(
         "cost_summary": cs,
         "unmatched_pred": len(match.get("unmatched_pred", [])),
         "unmatched_truth": len(match.get("unmatched_truth", [])),
+        "judge_used": bool(match.get("judge_used", False)),
     }
 
 

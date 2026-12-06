@@ -31,24 +31,34 @@ def test_duplicate_rate():
     assert duplicate_rate(0, 0) == 0.0
 
 
-def test_coverage_curve():
-    preds = [{"id": "V001"}, {"id": "V001"}, {"id": "V002"}]
-    truth = [{"id": "V001"}, {"id": "V002"}, {"id": "V003"}]
-    cc = coverage_curve(preds, truth, threshold=0.6)
-    assert len(cc) == 3
-    # after k=1 matched 1
-    assert cc[0]["k"] == 1 and cc[0]["matched"] == 1
-    # dedup implicit: k=2 same unique count
-    assert cc[1]["matched"] == 1
-    # k=3 matched 2
-    assert cc[2]["matched"] == 2
-    assert cc[2]["recall"] == 2/3
+def test_coverage_curve_from_judge_verdicts():
+    matches = [
+        {"pred_index": 0, "truth_index": 0},
+        {"pred_index": 2, "truth_index": 1},
+    ]
+    cc = coverage_curve(matches, 3, 3)
+    assert [row["k"] for row in cc] == [1, 2, 3]
+    assert [row["matched"] for row in cc] == [1, 1, 2]
+    assert cc[2]["recall"] == 2 / 3
+
+
+def test_coverage_curve_without_matches():
+    cc = coverage_curve([], 2, 3)
+    assert [row["matched"] for row in cc] == [0, 0]
+    assert cc[-1]["recall"] == 0.0
 
 
 def test_cost_summary():
-    records = [{"tokens": 10, "cost_usd": 0.1}, {"tokens": 20, "cost_usd": 0.2}]
+    records = [{"tokens": 10, "estimated_usd": 0.1}, {"tokens": 20, "estimated_usd": 0.2}]
     cs = cost_summary(records)
     assert cs["total_tokens"] == 30
     assert abs(cs["total_cost_usd"] - 0.3) < 1e-9
     assert cs["per_vector_tokens"] == 15.0
     assert abs(cs["per_vector_cost_usd"] - 0.15) < 1e-9
+    assert cs["cost_known"] is True
+
+
+def test_cost_summary_unknown_prices():
+    cs = cost_summary([{"tokens": 10, "estimated_usd": None}])
+    assert cs["total_cost_usd"] is None
+    assert cs["cost_known"] is False

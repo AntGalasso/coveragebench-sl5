@@ -21,20 +21,19 @@ from src.models.verifier import ThreatVerifier
 
 try:
     from .common import (
-    DEFAULT_OUTPUT_DIR,
-    evaluate,
-    load_ground_truth,
-    load_system_description,
-    make_client,
-    plot_category_recall,
-    plot_coverage_curve,
-    plot_precision_recall,
-    save_csv,
-    save_json,
-)
-
+        DEFAULT_OUTPUT_DIR,
+        evaluate,
+        load_ground_truth,
+        load_system_description,
+        make_client,
+        plot_category_recall,
+        plot_coverage_curve,
+        plot_precision_recall,
+        save_csv,
+        save_json,
+    )
 except ImportError:
-        from common import (
+    from common import (
         DEFAULT_OUTPUT_DIR,
         evaluate,
         load_ground_truth,
@@ -65,12 +64,12 @@ def run_pipeline(
     provider: str = "mock",
     seed: int = 42,
     output_dir: Any = DEFAULT_OUTPUT_DIR,
-    threshold: float = 0.6,
     no_plots: bool = False,
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     dedup_threshold: float = 0.8,
+    judge: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     client = make_client(provider=provider, seed=seed, model=model, api_key=api_key, base_url=base_url, **kwargs)
@@ -85,14 +84,14 @@ def run_pipeline(
     # 1. gen + critic
     base = generator.generate(strategy="single-pass")
     revised = critic.revise(base, system_description=system_description, attacker_profile="nation-state")
-    metrics = evaluate(revised, ground_truth, threshold=threshold)
+    metrics = evaluate(revised, ground_truth, judge=judge)
     results.append({"method": "gen_critic", "predictions": revised, "metrics": metrics})
 
     # 2. gen + critic + dedup
     base2 = generator.generate(strategy="single-pass")
     revised2 = critic.revise(base2, system_description=system_description, attacker_profile="nation-state")
     deduped, _ = deduplicate(revised2, threshold=dedup_threshold)
-    metrics2 = evaluate(deduped, ground_truth, threshold=threshold)
+    metrics2 = evaluate(deduped, ground_truth, judge=judge)
     results.append({"method": "gen_critic_dedup", "predictions": deduped, "metrics": metrics2})
 
     # 3. full pipeline
@@ -102,7 +101,7 @@ def run_pipeline(
     mapped = ControlMapper().map_all(deduped3)
     verified = ThreatVerifier().verify_all(mapped)
     valid_preds = verified.get("valid", mapped)
-    metrics3 = evaluate(valid_preds, ground_truth, threshold=threshold)
+    metrics3 = evaluate(valid_preds, ground_truth, judge=judge)
     results.append({"method": "full_pipeline", "predictions": valid_preds, "metrics": metrics3})
 
     out_dir = Path(output_dir)
@@ -124,7 +123,7 @@ def run_pipeline(
                 "f1": metrics.get("f1", 0.0),
                 "duplicate_rate": metrics.get("duplicate_rate", 0.0),
                 "total_tokens": cost.get("total_tokens", 0),
-                "total_cost_usd": cost.get("total_cost_usd", 0.0),
+                "total_cost_usd": cost.get("total_cost_usd"),
             }
         )
     save_csv(out_dir / "pipeline_summary.csv", rows, fieldnames=SUMMARY_FIELDS)
@@ -143,7 +142,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
-    parser.add_argument("--threshold", type=float, default=0.6)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--api-key", default=None)
@@ -160,7 +158,6 @@ def main(argv: Any = None) -> int:
             provider=provider,
             seed=args.seed,
             output_dir=args.output_dir,
-            threshold=args.threshold,
             no_plots=args.no_plots,
             model=args.model,
             api_key=args.api_key,

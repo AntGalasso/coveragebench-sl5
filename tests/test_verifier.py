@@ -89,10 +89,23 @@ def test_threat_verifier_class():
     assert len(res["valid"]) == 1
 
 
-def test_verify_coverage_optional():
+def test_verify_coverage_uses_judge():
     v = ThreatVerifier()
     preds = [{"id": "V1", "title": "t", "asset": "a", "category": "C"}]
     truth = [{"id": "V1", "title": "t", "asset": "a", "category": "C"}]
-    res = v.verify_coverage(preds, truth, threshold=0.6)
+
+    def judge(predictions, ground_truth):
+        return {0: [0]}
+
+    res = v.verify_coverage(preds, truth, judge=judge)
     assert "matches" in res
     assert res["matched"] == 1
+
+
+def test_verify_coverage_without_judge_matches_nothing():
+    v = ThreatVerifier()
+    preds = [{"id": "V1", "title": "t", "asset": "a", "category": "C"}]
+    truth = [{"id": "V1", "title": "t", "asset": "a", "category": "C"}]
+    res = v.verify_coverage(preds, truth)
+    assert res["matched"] == 0
+    assert res["recall"] == 0.0

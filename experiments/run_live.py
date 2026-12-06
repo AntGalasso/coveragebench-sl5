@@ -33,6 +33,7 @@ except ImportError:
 _ENV_KEYS = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
+    "adaption": "ADAPTION_API_KEY",
 }
 
 
@@ -66,13 +67,13 @@ def run_live(
     provider: str = "mock",
     seed: int = 42,
     output_dir: Any = DEFAULT_OUTPUT_DIR,
-    threshold: float = 0.6,
     no_plots: bool = False,
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     dedup_threshold: float = 0.8,
     mock: bool = False,
+    judge: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     effective = _resolve_provider(provider, mock=mock, api_key=api_key)
@@ -80,12 +81,12 @@ def run_live(
         provider=effective,
         seed=seed,
         output_dir=output_dir,
-        threshold=threshold,
         no_plots=no_plots,
         model=model,
         api_key=api_key,
         base_url=base_url,
         dedup_threshold=dedup_threshold,
+        judge=judge,
         **kwargs,
     )
 
@@ -107,11 +108,10 @@ def run_live(
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run live threat-modeling pipeline.")
-    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local"], default="mock")
+    parser.add_argument("--provider", choices=["mock", "openai", "anthropic", "local", "adaption"], default="mock")
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
-    parser.add_argument("--threshold", type=float, default=0.6)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--api-key", default=None)
@@ -127,7 +127,6 @@ def main(argv: Any = None) -> int:
             provider=args.provider,
             seed=args.seed,
             output_dir=args.output_dir,
-            threshold=args.threshold,
             no_plots=args.no_plots,
             model=args.model,
             api_key=args.api_key,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -28,13 +27,13 @@ def run_all(
     provider: str = "mock",
     seed: int = 42,
     output_dir: Any = DEFAULT_OUTPUT_DIR,
-    threshold: float = 0.6,
     no_plots: bool = False,
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     dedup_threshold: float = 0.8,
     dedup_thresholds: Optional[List[float]] = None,
+    judge: Any = None,
     **kwargs: Any,
 ) -> Dict[str, Any]:
     out_dir = Path(output_dir)
@@ -52,11 +51,11 @@ def run_all(
             provider=provider,
             seed=seed,
             output_dir=baseline_dir,
-            threshold=threshold,
             no_plots=no_plots,
             model=model,
             api_key=api_key,
             base_url=base_url,
+            judge=judge,
             **kwargs,
         )
         runner_status["baseline"] = 0
@@ -77,12 +76,12 @@ def run_all(
             provider=provider,
             seed=seed,
             output_dir=pipeline_dir,
-            threshold=threshold,
             no_plots=no_plots,
             model=model,
             api_key=api_key,
             base_url=base_url,
             dedup_threshold=dedup_threshold,
+            judge=judge,
             **kwargs,
         )
         runner_status["pipeline"] = 0
@@ -103,12 +102,12 @@ def run_all(
             provider=provider,
             seed=seed,
             output_dir=ablation_dir,
-            threshold=threshold,
             no_plots=no_plots,
             model=model,
             api_key=api_key,
             base_url=base_url,
             dedup_thresholds=dedup_thresholds,
+            judge=judge,
             **kwargs,
         )
         runner_status["ablation"] = 0
@@ -127,7 +126,7 @@ def run_all(
     summary = {
         "seed": seed,
         "provider": provider,
-        "threshold": threshold,
+        "judge_used": judge is not None,
         "no_plots": no_plots,
         "runners": ["baseline", "pipeline", "ablation"],
         "runner_status": runner_status,
@@ -144,7 +143,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
-    parser.add_argument("--threshold", type=float, default=0.6)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--api-key", default=None)
@@ -162,7 +160,6 @@ def main(argv: Any = None) -> int:
             provider=provider,
             seed=args.seed,
             output_dir=args.output_dir,
-            threshold=args.threshold,
             no_plots=args.no_plots,
             model=args.model,
             api_key=args.api_key,

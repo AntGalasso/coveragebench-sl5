@@ -20,9 +20,11 @@ unknown:
     provenance: "unverified - awaiting data/source/rand_table5_1.txt (H1)"
     status: "unverified_hypothesis"
 
-`id`, `category`, `title`, `asset`, `prerequisites`, `in_scope`,
-`capability_level` and `sl5_controls` are kept as *hypotheses* so the pipeline
-can be exercised; they are never ground truth and must not be reported as such.
+`id`, `category`, `title`, `asset`, `prerequisites`, `in_scope` and
+`sl5_controls` are kept as *hypotheses* so the pipeline can be exercised; they
+are never ground truth and must not be reported as such. The extra
+`capability_level` field (not in the v5 schema) is removed: its value had no
+source.
 
 The script is idempotent: running it twice changes nothing the second time.
 """

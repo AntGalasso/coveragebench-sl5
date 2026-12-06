@@ -21,20 +21,19 @@ from src.models.verifier import ThreatVerifier
 
 try:
     from .common import (
-    DEFAULT_OUTPUT_DIR,
-    evaluate,
-    load_ground_truth,
-    load_system_description,
-    make_client,
-    plot_category_recall,
-    plot_coverage_curve,
-    plot_precision_recall,
-    save_csv,
-    save_json,
-)
-
+        DEFAULT_OUTPUT_DIR,
+        evaluate,
+        load_ground_truth,
+        load_system_description,
+        make_client,
+        plot_category_recall,
+        plot_coverage_curve,
+        plot_precision_recall,
+        save_csv,
+        save_json,
+    )
 except ImportError:
-        from common import (
+    from common import (
         DEFAULT_OUTPUT_DIR,
         evaluate,
         load_ground_truth,
@@ -67,8 +66,8 @@ def _run_variant(
     critic: ThreatCritic,
     ground_truth: List[Dict[str, Any]],
     system_description: str,
-    threshold: float,
     dedup_threshold: float,
+    judge: Any = None,
     full: bool = False,
     critic_enabled: bool = False,
     dedup_enabled: bool = False,
@@ -82,7 +81,7 @@ def _run_variant(
         predictions = ControlMapper().map_all(predictions)
         verified = ThreatVerifier().verify_all(predictions)
         predictions = verified.get("valid", predictions)
-    metrics = evaluate(predictions, ground_truth, threshold=threshold)
+    metrics = evaluate(predictions, ground_truth, judge=judge)
     return {"method": name, "predictions": predictions, "metrics": metrics}
 
 
@@ -90,12 +89,12 @@ def run_ablation(
     provider: str = "mock",
     seed: int = 42,
     output_dir: Any = DEFAULT_OUTPUT_DIR,
-    threshold: float = 0.6,
     no_plots: bool = False,
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     dedup_thresholds: Optional[List[float]] = None,
+    judge: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     client = make_client(provider=provider, seed=seed, model=model, api_key=api_key, base_url=base_url, **kwargs)
@@ -118,8 +117,8 @@ def run_ablation(
             critic,
             ground_truth,
             system_description,
-            threshold,
             dedup_thresholds[0],
+            judge=judge,
             full=False,
             critic_enabled=False,
             dedup_enabled=False,
@@ -134,8 +133,8 @@ def run_ablation(
             critic,
             ground_truth,
             system_description,
-            threshold,
             dedup_thresholds[0],
+            judge=judge,
             full=False,
             critic_enabled=True,
             dedup_enabled=False,
@@ -152,8 +151,8 @@ def run_ablation(
                 critic,
                 ground_truth,
                 system_description,
-                threshold,
                 dt,
+                judge=judge,
                 full=False,
                 critic_enabled=True,
                 dedup_enabled=True,
@@ -166,8 +165,8 @@ def run_ablation(
                 critic,
                 ground_truth,
                 system_description,
-                threshold,
                 dt,
+                judge=judge,
                 full=True,
                 critic_enabled=True,
                 dedup_enabled=True,
@@ -193,7 +192,7 @@ def run_ablation(
                 "f1": metrics.get("f1", 0.0),
                 "duplicate_rate": metrics.get("duplicate_rate", 0.0),
                 "total_tokens": cost.get("total_tokens", 0),
-                "total_cost_usd": cost.get("total_cost_usd", 0.0),
+                "total_cost_usd": cost.get("total_cost_usd"),
             }
         )
     save_csv(out_dir / "ablation_summary.csv", rows, fieldnames=SUMMARY_FIELDS)
@@ -212,7 +211,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
-    parser.add_argument("--threshold", type=float, default=0.6)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--api-key", default=None)
@@ -229,7 +227,6 @@ def main(argv: Any = None) -> int:
             provider=provider,
             seed=args.seed,
             output_dir=args.output_dir,
-            threshold=args.threshold,
             no_plots=args.no_plots,
             model=args.model,
             api_key=args.api_key,

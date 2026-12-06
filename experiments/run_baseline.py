@@ -18,20 +18,19 @@ from src.models.generator import ThreatGenerator
 
 try:
     from .common import (
-    DEFAULT_OUTPUT_DIR,
-    evaluate,
-    load_ground_truth,
-    load_system_description,
-    make_client,
-    plot_category_recall,
-    plot_coverage_curve,
-    plot_precision_recall,
-    save_csv,
-    save_json,
-)
-
+        DEFAULT_OUTPUT_DIR,
+        evaluate,
+        load_ground_truth,
+        load_system_description,
+        make_client,
+        plot_category_recall,
+        plot_coverage_curve,
+        plot_precision_recall,
+        save_csv,
+        save_json,
+    )
 except ImportError:
-        from common import (
+    from common import (
         DEFAULT_OUTPUT_DIR,
         evaluate,
         load_ground_truth,
@@ -62,11 +61,11 @@ def run_baselines(
     provider: str = "mock",
     seed: int = 42,
     output_dir: Any = DEFAULT_OUTPUT_DIR,
-    threshold: float = 0.6,
     no_plots: bool = False,
     model: Optional[str] = None,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
+    judge: Any = None,
     **kwargs: Any,
 ) -> List[Dict[str, Any]]:
     client = make_client(provider=provider, seed=seed, model=model, api_key=api_key, base_url=base_url, **kwargs)
@@ -88,7 +87,7 @@ def run_baselines(
                 AttackTree.from_threats(predictions)
             except Exception:
                 pass
-        metrics = evaluate(predictions, ground_truth, threshold=threshold)
+        metrics = evaluate(predictions, ground_truth, judge=judge)
         results.append({"method": method, "predictions": predictions, "metrics": metrics})
 
     out_dir = Path(output_dir)
@@ -110,7 +109,7 @@ def run_baselines(
                 "f1": metrics.get("f1", 0.0),
                 "duplicate_rate": metrics.get("duplicate_rate", 0.0),
                 "total_tokens": cost.get("total_tokens", 0),
-                "total_cost_usd": cost.get("total_cost_usd", 0.0),
+                "total_cost_usd": cost.get("total_cost_usd"),
             }
         )
     save_csv(out_dir / "baseline_summary.csv", rows, fieldnames=SUMMARY_FIELDS)
@@ -129,7 +128,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mock", action="store_true", help="Force mock provider.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
-    parser.add_argument("--threshold", type=float, default=0.6)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--api-key", default=None)
@@ -145,7 +143,6 @@ def main(argv: Any = None) -> int:
             provider=provider,
             seed=args.seed,
             output_dir=args.output_dir,
-            threshold=args.threshold,
             no_plots=args.no_plots,
             model=args.model,
             api_key=args.api_key,

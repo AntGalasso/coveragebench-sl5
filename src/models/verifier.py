@@ -88,11 +88,11 @@ class ThreatVerifier:
         self,
         threats: Any,
         ground_truth: Any,
-        threshold: float = 0.6,
+        judge: Any = None,
     ) -> dict:
         preds = list(threats) if isinstance(threats, (list, tuple)) else [threats]
         truth = list(ground_truth) if isinstance(ground_truth, (list, tuple)) else [ground_truth]
-        res = match_predictions(preds, truth, threshold=threshold)
+        res = match_predictions(preds, truth, judge=judge)
         matched = len(res.get("matches", []))
         total_truth = len(truth)
         total_pred = len(preds)
